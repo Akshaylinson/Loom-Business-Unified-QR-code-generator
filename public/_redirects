@@ -1,0 +1,4 @@
+# Cloudflare Pages routing: static JSON and assets resolve before SPA fallback
+/businesses/* /businesses/:splat 200
+/assets/* /assets/:splat 200
+/* /index.html 200

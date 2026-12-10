@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.dev.vars
+admin-data/.local-d1.sqlite*
+.wrangler/
+.playwright-cli/

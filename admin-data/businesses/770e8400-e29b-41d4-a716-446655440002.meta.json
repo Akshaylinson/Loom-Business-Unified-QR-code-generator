@@ -1,0 +1,20 @@
+{
+  "business_id": "770e8400-e29b-41d4-a716-446655440002",
+  "owner_name": "Demo Seasonal Owner (Fixture)",
+  "owner_contact": "seasonal@example.invalid",
+  "onboarding_date": "2026-11-15",
+  "internal_notes": "Temporarily inactive tombstone fixture for testing restore and unavailable state.",
+  "qr_delivered": true,
+  "verification_record": "",
+  "approval_timestamp": null,
+  "verified_payment_fingerprint": null,
+  "qr_content_hash": null,
+  "intended_action": "none",
+  "has_pending_draft": false,
+  "draft_revision": 2,
+  "baseline_sha": "seed-770e8400-v2",
+  "last_published_commit": "seed-initial-demo",
+  "last_published_at": "2026-12-09T12:00:00Z",
+  "deployment_state": "live",
+  "analytics_enabled": true
+}

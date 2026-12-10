@@ -1,0 +1,103 @@
+import { ArrowUpRight } from 'lucide-react';
+import { LINK_TYPE_META } from '@shared/constants';
+import type { LinkItem } from '@shared/types';
+import { buildMailtoUri, buildTelUri, isSafeHttpsUrl, sortLinksStable } from '@shared/utils';
+import { LinkIcon } from './LinkIcon';
+
+interface LinkListProps {
+  links: LinkItem[];
+  onLinkClick?: (link: LinkItem) => void;
+}
+
+function resolveLinkHref(link: LinkItem): { href: string; external: boolean } | null {
+  if (link.type === 'phone') {
+    const raw = link.url.startsWith('tel:') ? link.url.slice(4) : link.url;
+    const uri = buildTelUri(raw);
+    return uri ? { href: uri, external: false } : null;
+  }
+  if (link.type === 'email') {
+    const raw = link.url.startsWith('mailto:') ? link.url.slice(7) : link.url;
+    const uri = buildMailtoUri(raw);
+    return uri ? { href: uri, external: false } : null;
+  }
+  if (!isSafeHttpsUrl(link.url)) {
+    return null;
+  }
+  return { href: link.url, external: true };
+}
+
+function LinkGroup({
+  title,
+  items,
+  onLinkClick,
+}: {
+  title: string;
+  items: LinkItem[];
+  onLinkClick?: (link: LinkItem) => void;
+}) {
+  const validItems = items
+    .map((item) => ({ item, resolved: resolveLinkHref(item) }))
+    .filter((entry): entry is { item: LinkItem; resolved: { href: string; external: boolean } } => entry.resolved !== null);
+
+  if (validItems.length === 0) return null;
+
+  return (
+    <section aria-label={title} className="space-y-2.5">
+      <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500 px-1">
+        {title}
+      </h2>
+      <div className="space-y-2">
+        {validItems.map(({ item, resolved }) => (
+          <a
+            key={item.id}
+            href={resolved.href}
+            target={resolved.external ? '_blank' : undefined}
+            rel={resolved.external ? 'noopener noreferrer' : undefined}
+            onClick={() => onLinkClick?.(item)}
+            className="group min-h-[56px] w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50/70 flex items-center justify-between gap-3 transition-colors"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white transition-colors">
+                <LinkIcon type={item.type} className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[15px] font-medium text-slate-900 truncate">
+                  {item.label}
+                </div>
+                {item.description && (
+                  <div className="text-xs text-slate-500 truncate mt-0.5">
+                    {item.description}
+                  </div>
+                )}
+              </div>
+            </div>
+            <ArrowUpRight
+              className="w-4 h-4 text-slate-400 group-hover:text-slate-700 shrink-0 transition-colors"
+              aria-hidden="true"
+            />
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function LinkList({ links, onLinkClick }: LinkListProps) {
+  const activeLinks = sortLinksStable(links.filter((l) => l.enabled));
+  if (activeLinks.length === 0) return null;
+
+  const connections = activeLinks.filter((l) => {
+    const sec = LINK_TYPE_META[l.type].section;
+    return sec === 'social' || sec === 'direct';
+  });
+  const explore = activeLinks.filter((l) => LINK_TYPE_META[l.type].section === 'explore');
+  const reviews = activeLinks.filter((l) => LINK_TYPE_META[l.type].section === 'reviews');
+
+  return (
+    <div className="space-y-6">
+      <LinkGroup title="Connect" items={connections} onLinkClick={onLinkClick} />
+      <LinkGroup title="Explore" items={explore} onLinkClick={onLinkClick} />
+      <LinkGroup title="Reviews" items={reviews} onLinkClick={onLinkClick} />
+    </div>
+  );
+}

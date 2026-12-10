@@ -1,0 +1,78 @@
+import { Mail } from 'lucide-react';
+import { DEFAULT_PUBLIC_ORIGIN } from '@shared/constants';
+import type { AnalyticsEventType } from '@shared/constants';
+import type { BusinessProfile, LinkItem } from '@shared/types';
+import { buildCanonicalProfileUrl, buildMailtoUri } from '@shared/utils';
+import { BusinessHero } from './BusinessHero';
+import { Footer } from './Footer';
+import { LinkList } from './LinkList';
+import { PaymentCard } from './PaymentCard';
+import { QuickActions } from './QuickActions';
+
+interface BusinessProfileRendererProps {
+  profile: BusinessProfile;
+  previewMode?: boolean;
+  onTrack?: (eventType: AnalyticsEventType, link?: LinkItem) => void;
+}
+
+export function BusinessProfileRenderer({
+  profile,
+  previewMode = false,
+  onTrack,
+}: BusinessProfileRendererProps) {
+  const configuredOrigin =
+    (import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined) || DEFAULT_PUBLIC_ORIGIN;
+  const canonicalUrl = buildCanonicalProfileUrl(configuredOrigin, profile.business_id);
+  const emailUri = profile.contact.email ? buildMailtoUri(profile.contact.email) : null;
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <main className="max-w-[560px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 space-y-6">
+        <BusinessHero
+          profile={profile}
+          canonicalUrl={canonicalUrl}
+          onShare={() => onTrack?.('share_click')}
+        />
+
+        <QuickActions
+          profile={profile}
+          canonicalUrl={canonicalUrl}
+          onTrack={(ev) => onTrack?.(ev)}
+        />
+
+        <LinkList
+          links={profile.links}
+          onLinkClick={(link) => {
+            if (link.type === 'google_reviews') {
+              onTrack?.('review_click', link);
+            } else {
+              onTrack?.('link_click', link);
+            }
+          }}
+        />
+
+        <PaymentCard
+          payment={profile.payment}
+          businessName={profile.business_name}
+          previewMode={previewMode}
+          onTrack={(ev) => onTrack?.(ev)}
+        />
+
+        {emailUri && (
+          <section aria-label="Business email" className="pt-2">
+            <a
+              href={emailUri}
+              onClick={() => onTrack?.('email_click')}
+              className="min-h-[48px] w-full px-4 py-3 rounded-2xl border border-slate-200 hover:border-slate-300 bg-white flex items-center gap-3 text-sm text-slate-700 hover:text-slate-900 transition-colors"
+            >
+              <Mail className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+              <span className="truncate">{profile.contact.email}</span>
+            </a>
+          </section>
+        )}
+
+        <Footer minimal />
+      </main>
+    </div>
+  );
+}

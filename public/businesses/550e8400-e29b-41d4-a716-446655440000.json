@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "business_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "active",
+  "business_name": "Malabar Timber & Craft",
+  "category": "Furniture & Homeware",
+  "tagline": "Handcrafted teak and rosewood furniture for modern homes",
+  "description": "Visit our Kochi showroom for custom dining tables, cane seating, and bespoke interior woodwork built to last generations.",
+  "logo_url": null,
+  "contact": {
+    "phone": "+919847012345",
+    "email": "hello@example-furniture.invalid",
+    "whatsapp": "+919847012345",
+    "address": "MG Road, Ernakulam, Kerala 682016",
+    "location_url": "https://maps.google.com/?q=Ernakulam+Kerala",
+    "opening_hours": "Mon - Sat, 9:30 AM - 7:30 PM"
+  },
+  "theme": {
+    "background_color": "#174936",
+    "font_color": "#FFFFFF",
+    "font_family": "Poppins"
+  },
+  "links": [
+    {
+      "id": "12f4f8dd-2b8d-4dac-a9cc-9b9e1a1b6f01",
+      "type": "website",
+      "label": "Explore our website",
+      "description": "Browse full living & dining collections",
+      "url": "https://example.com",
+      "order": 0,
+      "enabled": true
+    },
+    {
+      "id": "12f4f8dd-2b8d-4dac-a9cc-9b9e1a1b6f02",
+      "type": "catalogue",
+      "label": "2026 Woodcraft Catalogue",
+      "description": "Timber finishes and custom dimensions",
+      "url": "https://example.com/catalogue",
+      "order": 1,
+      "enabled": true
+    },
+    {
+      "id": "12f4f8dd-2b8d-4dac-a9cc-9b9e1a1b6f03",
+      "type": "instagram",
+      "label": "Instagram",
+      "description": "@malabartimber.demo",
+      "url": "https://instagram.com/example",
+      "order": 2,
+      "enabled": true
+    },
+    {
+      "id": "12f4f8dd-2b8d-4dac-a9cc-9b9e1a1b6f04",
+      "type": "google_reviews",
+      "label": "Review us on Google",
+      "description": "Share your showroom experience",
+      "url": "https://maps.google.com",
+      "order": 3,
+      "enabled": true
+    }
+  ],
+  "payment": {
+    "enabled": false,
+    "upi_id": null,
+    "payee_name": null,
+    "qr_image_url": null,
+    "payment_url": null
+  },
+  "created_at": "2026-12-01T09:00:00Z",
+  "updated_at": "2026-12-10T00:00:00Z"
+}

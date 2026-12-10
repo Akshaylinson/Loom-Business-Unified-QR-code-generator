@@ -1,0 +1,6 @@
+{
+  "name": "Loom — One QR. Every connection.",
+  "description": "Free digital business identity, QR connectivity, and direct merchant UPI platform by Codeless Technologies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

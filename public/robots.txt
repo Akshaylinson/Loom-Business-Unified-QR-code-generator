@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /b/
+Disallow: /admin/
+Disallow: /businesses/
+Allow: /
+Allow: /qr
+Allow: /privacy

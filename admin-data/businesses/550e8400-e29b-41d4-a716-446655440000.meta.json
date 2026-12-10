@@ -1,0 +1,20 @@
+{
+  "business_id": "550e8400-e29b-41d4-a716-446655440000",
+  "owner_name": "Demo Owner (Fixture)",
+  "owner_contact": "demo-owner@example.invalid",
+  "onboarding_date": "2026-12-01",
+  "internal_notes": "Demo fixture profile for local development and evaluation. Replace before production.",
+  "qr_delivered": true,
+  "verification_record": "",
+  "approval_timestamp": null,
+  "verified_payment_fingerprint": null,
+  "qr_content_hash": null,
+  "intended_action": "none",
+  "has_pending_draft": false,
+  "draft_revision": 1,
+  "baseline_sha": "seed-550e8400-v1",
+  "last_published_commit": "seed-initial-demo",
+  "last_published_at": "2026-12-10T00:00:00Z",
+  "deployment_state": "live",
+  "analytics_enabled": true
+}
