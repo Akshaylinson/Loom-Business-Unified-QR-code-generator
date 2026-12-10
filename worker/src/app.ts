@@ -102,6 +102,8 @@ function checkSameOrigin(c: Context): boolean {
   if (!host) return false;
   try {
     const originHost = new URL(origin).host.toLowerCase();
+    // Allow same-origin OR the Pages frontend
+    if (originHost === 'loom-business-unified-qr-code-generator.pages.dev') return true;
     return originHost === host.toLowerCase();
   } catch {
     return false;
@@ -144,6 +146,24 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
   const loginLimiter = new SlidingWindowLimiter(5, 5 * 60 * 1000);
   const eventsLimiter = new SlidingWindowLimiter(120, 60 * 1000);
 
+  const ALLOWED_ORIGINS = [
+    'https://loom-business-unified-qr-code-generator.pages.dev',
+    'http://localhost:3000',
+  ];
+
+  // CORS preflight
+  app.options('/api/v1/*', (c) => {
+    const origin = c.req.header('origin') ?? '';
+    if (ALLOWED_ORIGINS.includes(origin)) {
+      c.header('Access-Control-Allow-Origin', origin);
+      c.header('Access-Control-Allow-Credentials', 'true');
+      c.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+      c.header('Access-Control-Allow-Headers', 'Content-Type,X-CSRF-Token,X-Requested-With');
+      c.header('Access-Control-Max-Age', '86400');
+    }
+    return c.body(null, 204);
+  });
+
   // Request ID & cache-control middleware
   app.use('/api/v1/*', async (c, next) => {
     const requestId = crypto.randomUUID();
@@ -152,6 +172,12 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     c.header('X-Request-Id', requestId);
     if (!c.req.path.endsWith('/events')) {
       c.header('Cache-Control', 'no-store');
+    }
+    // Add CORS headers to every response
+    const origin = c.req.header('origin') ?? '';
+    if (ALLOWED_ORIGINS.includes(origin)) {
+      c.header('Access-Control-Allow-Origin', origin);
+      c.header('Access-Control-Allow-Credentials', 'true');
     }
   });
 

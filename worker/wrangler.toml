@@ -11,7 +11,7 @@ zod = "./node_modules/zod/index.js"
 [vars]
 PRODUCTION_BRANCH = "main"
 DRAFT_BRANCH = "loom-drafts"
-PUBLIC_ORIGIN = "https://loom.tcrcodeless.workers.dev"
+PUBLIC_ORIGIN = "https://loom-business-unified-qr-code-generator.pages.dev"
 ANALYTICS_ENABLED = "true"
 ABUSE_CONTACT_EMAIL = "abuse@codelessai.in"
 
