@@ -26,7 +26,8 @@ export function AdminQRGeneratorPage() {
 
   const selected = businesses.find((b) => b.business_id === selectedId) ?? null;
   const configuredOrigin =
-    (import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined) || DEFAULT_PUBLIC_ORIGIN;
+    (import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined) ||
+    (typeof window !== 'undefined' ? window.location.origin : DEFAULT_PUBLIC_ORIGIN);
   const qrPayload = selected ? buildCanonicalProfileUrl(configuredOrigin, selected.business_id, 'qr') : '';
   const canonicalDisplayUrl = selected ? buildCanonicalProfileUrl(configuredOrigin, selected.business_id) : '';
   const nonProd = !isProductionOrigin(configuredOrigin);
