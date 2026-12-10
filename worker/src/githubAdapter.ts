@@ -34,6 +34,7 @@ export interface GitHubEnvConfig {
   productionBranch: string;
   draftBranch: string;
   publicOrigin: string;
+  pagesRepo?: string; // e.g. "Akshaylinson/Loom-Business-Unified-QR-code-generator"
   cfAccountId?: string;
   cfPagesProject?: string;
   cfApiToken?: string;
@@ -525,6 +526,9 @@ export class GitHubStorageAdapter implements StorageAdapter {
     const commitSha = await this.commitFilesToBranch(this.cfg.productionBranch, msg, prodUpdates);
     await this.commitFilesToBranch(this.cfg.draftBranch, `reconcile drafts after ${commitSha.slice(0, 7)}`, draftUpdates);
 
+    // Trigger sync workflow in the Pages code repo so Cloudflare Pages rebuilds
+    await this.triggerPagesSync(commitSha).catch(() => { /* non-fatal */ });
+
     const record: PublishRecord = {
       commit_sha: commitSha,
       idempotency_key: idempotencyKey,
@@ -535,6 +539,21 @@ export class GitHubStorageAdapter implements StorageAdapter {
       commit_message: msg,
     };
     return record;
+  }
+
+  private async triggerPagesSync(commitSha: string): Promise<void> {
+    if (!this.cfg.pagesRepo) return;
+    await fetch(`https://api.github.com/repos/${this.cfg.pagesRepo}/dispatches`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.cfg.token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'Loom-Admin-Worker/1.0',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ event_type: 'data-published', client_payload: { commit_sha: commitSha } }),
+    });
   }
 
   async getPublishStatus(commitSha: string): Promise<PublishRecord | null> {
