@@ -15,7 +15,7 @@ ABUSE_CONTACT_EMAIL = "abuse@codelessai.in"
 [[d1_databases]]
 binding = "ANALYTICS_DB"
 database_name = "loom-analytics"
-database_id = "REPLACE_WITH_YOUR_ACTUAL_D1_ID"  # paste your real ID here
+database_id = "87661c73-fd5f-4c65-a988-914df63da3c2"
 
 # Required secrets (configure via `npx wrangler secret put <NAME>`):
 # - ADMIN_USERNAME
