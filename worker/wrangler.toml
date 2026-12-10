@@ -1,14 +1,17 @@
 name = "loom-api"
 main = "src/index.ts"
 compatibility_date = "2025-12-01"
-node_compat = true
+compatibility_flags = ["nodejs_compat"]
+
+[alias]
+zod = "./node_modules/zod/index.js"
 
 
 
 [vars]
 PRODUCTION_BRANCH = "main"
 DRAFT_BRANCH = "loom-drafts"
-PUBLIC_ORIGIN = "https://loom.codelessai.in"
+PUBLIC_ORIGIN = "https://loom.tcrcodeless.workers.dev"
 ANALYTICS_ENABLED = "true"
 ABUSE_CONTACT_EMAIL = "abuse@codelessai.in"
 
