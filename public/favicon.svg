@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="7" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" stroke="#0F172A" stroke-opacity="0.12"/>
+  <!-- L letterform — clean geometric -->
+  <rect x="9" y="7" width="3.5" height="18" rx="1.5" fill="#0F172A"/>
+  <rect x="9" y="21.5" width="14" height="3.5" rx="1.5" fill="#0F172A"/>
+  <!-- Small QR dot accent top-right -->
+  <rect x="19" y="7" width="4" height="4" rx="1" fill="#0F172A"/>
+  <rect x="20" y="8" width="2" height="2" rx="0.4" fill="#ffffff"/>
+</svg>
