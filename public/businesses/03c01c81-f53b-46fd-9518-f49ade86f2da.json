@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "business_id": "03c01c81-f53b-46fd-9518-f49ade86f2da",
+  "status": "active",
+  "business_name": "Codeless Technologies",
+  "category": "Artificial Intelligence & Software Development",
+  "tagline": "Building Intelligence. Simplifying Tomorrow.",
+  "description": "Codeless Technologies is an AI-first technology company building intelligent products, innovative software solutions and digital experiences. We focus on artificial intelligence, automation and emerging technologies to simplify everyday challenges, empower businesses and shape a smarter, more connected future.",
+  "logo_url": "/assets/businesses/03c01c81-f53b-46fd-9518-f49ade86f2da/a58ddcae22fcffd444d39507.webp",
+  "contact": {
+    "phone": "+918157953586",
+    "email": "hello@codelessai.in",
+    "whatsapp": "+917034607887",
+    "address": "Thrissur, Kerala, India",
+    "location_url": "https://maps.app.goo.gl/MBSSThLr8htE9quj7",
+    "opening_hours": "9:30 AM"
+  },
+  "theme": {
+    "background_color": "#0F172A",
+    "font_color": "#FFFFFF",
+    "font_family": "Plus Jakarta Sans"
+  },
+  "links": [
+    {
+      "id": "71352ace-4968-40d7-9016-66e976aff467",
+      "type": "website",
+      "label": "Visit Website",
+      "description": null,
+      "url": "https://codelessai.in",
+      "order": 0,
+      "enabled": true
+    },
+    {
+      "id": "8727c36b-05e4-4834-bb63-5755ee32cdc7",
+      "type": "instagram",
+      "label": "Follow on Insta",
+      "description": null,
+      "url": "https://www.instagram.com/codelessai.in/",
+      "order": 1,
+      "enabled": true
+    },
+    {
+      "id": "98d5f10d-ecc8-4a2e-8d91-1c94b77aac5d",
+      "type": "email",
+      "label": "Email Us",
+      "description": null,
+      "url": "hello@codelessai.in",
+      "order": 2,
+      "enabled": true
+    },
+    {
+      "id": "7c5fe693-3852-4645-a0c0-3aa14e3e06f1",
+      "type": "google_maps",
+      "label": "Visit Our Office",
+      "description": null,
+      "url": "https://maps.app.goo.gl/MBSSThLr8htE9quj7",
+      "order": 3,
+      "enabled": true
+    },
+    {
+      "id": "aa97e66c-8c44-4047-8a6b-73a57575caa2",
+      "type": "phone",
+      "label": "Make a Call",
+      "description": null,
+      "url": "+917034607887",
+      "order": 4,
+      "enabled": true
+    }
+  ],
+  "payment": {
+    "enabled": true,
+    "upi_id": "akshaylinson24@okaxis",
+    "payee_name": "Akshaylinson",
+    "qr_image_url": "/assets/businesses/03c01c81-f53b-46fd-9518-f49ade86f2da/63e707133371dc488fb482d5.png",
+    "payment_url": null
+  },
+  "created_at": "2026-12-10T20:13:12.021Z",
+  "updated_at": "2026-12-10T20:21:10.048Z"
+}
