@@ -1,0 +1,55 @@
+name: Publish business profiles
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-business-profiles
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.SYNC_PAT }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - uses: actions/checkout@v4
+        with:
+          repository: Akshaylinson/loom-data
+          ref: main
+          path: published-data
+          sparse-checkout: |
+            public/businesses
+            public/assets/businesses
+          token: ${{ secrets.SYNC_PAT }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Akshaylinson/loom-data
+          ref: loom-drafts
+          path: staged-media
+          sparse-checkout: public/assets/businesses
+          token: ${{ secrets.SYNC_PAT }}
+          persist-credentials: false
+      - name: Export and validate published profiles and referenced media
+        run: |
+          snapshot="$RUNNER_TEMP/loom-public"
+          bun scripts/export-published-profiles.ts published-data staged-media "$snapshot"
+          mkdir -p public/businesses public/assets/businesses
+          rsync -a --delete "$snapshot/businesses/" public/businesses/
+          rsync -a --delete "$snapshot/assets/businesses/" public/assets/businesses/
+          bun run validate:profiles
+      - name: Publish changes to Pages
+        run: |
+          git add -A -- public/businesses public/assets/businesses
+          if ! git diff --cached --quiet; then
+            git -c user.name="Loom Profile Publisher" -c user.email="github-actions[bot]@users.noreply.github.com" commit -m "Publish business profiles from loom-data"
+            git push origin HEAD:main
+          fi

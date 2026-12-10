@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = 1 as const;
 
-export const DEFAULT_PUBLIC_ORIGIN = 'https://loom.codelessai.in';
+export const DEFAULT_PUBLIC_ORIGIN = 'https://loom-business-unified-qr-code-generator.pages.dev';
 
 export const PRODUCT_NAME = 'Loom';
 export const PRODUCT_TAGLINE = 'One QR. Every connection.';

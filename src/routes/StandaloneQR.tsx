@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { QRPreview } from '@/components/QRPreview';
+import { DEFAULT_PUBLIC_ORIGIN } from '@shared/constants';
 import {
   buildMailtoUri,
   buildTelUri,
@@ -30,7 +31,7 @@ export function StandaloneQRPage() {
   const [mode, setMode] = useState<StandaloneMode>('url');
 
   // Form states
-  const [urlVal, setUrlVal] = useState('https://loom.codelessai.in');
+  const [urlVal, setUrlVal] = useState(import.meta.env.VITE_PUBLIC_ORIGIN || DEFAULT_PUBLIC_ORIGIN);
   const [textVal, setTextVal] = useState('');
   const [wifiSsid, setWifiSsid] = useState('');
   const [wifiPass, setWifiPass] = useState('');

@@ -1,4 +1,4 @@
-import { ANALYTICS_TIMEZONE, LIMITS, SCHEMA_VERSION } from './constants';
+import { ANALYTICS_TIMEZONE, DEFAULT_PUBLIC_ORIGIN, LIMITS, SCHEMA_VERSION } from './constants';
 import type { BusinessProfile, LinkItem, PaymentConfig, PublicBusinessJson } from './types';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -320,6 +320,7 @@ export function isProductionOrigin(origin: string): boolean {
   try {
     const parsed = new URL(origin);
     if (parsed.protocol !== 'https:') return false;
+    if (parsed.origin === DEFAULT_PUBLIC_ORIGIN) return true;
     const host = parsed.hostname.toLowerCase();
     if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local') || host.endsWith('.pages.dev')) {
       return false;

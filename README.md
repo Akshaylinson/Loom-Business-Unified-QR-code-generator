@@ -89,6 +89,14 @@ All endpoints return `{ "data": ... }` or `{ "error": { "code", "message", "requ
 
 ## Production Deployment Runbook (Cloudflare + GitHub)
 
+### Publish a profile for QR scans
+
+Commit the published JSON to `Akshaylinson/loom-data` on `main` at `public/businesses/<uuid>.json`. Include any referenced merchant images under `public/assets/businesses/<uuid>/`. In the frontend repository, open **Actions → Publish business profiles → Run workflow** on `main`. The workflow uses the existing `SYNC_PAT` secret to read the data repository and commit the public snapshot to the frontend. Cloudflare Pages deploys that commit.
+
+Only profiles on the data repository's `main` are published. For existing Worker uploads, the publisher can recover a referenced image from `loom-drafts` when its content hash matches the published filename. After deployment, scan the business QR or open `https://loom-business-unified-qr-code-generator.pages.dev/b/<uuid>?src=qr`.
+
+### Hosting configuration
+
 1. **Private GitHub Repository**:
    - Create a private repository with `main` (production) and `loom-drafts` (drafts).
    - Create a fine-grained PAT scoped strictly to that repository (`Contents: Read & Write`, `Metadata: Read-only`).
