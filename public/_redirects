@@ -1,4 +1,11 @@
-# Cloudflare Pages routing: static JSON and assets resolve before SPA fallback
+# Proxy /api/v1/* to the Cloudflare Worker (replace with your actual worker URL)
+/api/v1/* https://loom-api.YOUR_SUBDOMAIN.workers.dev/api/v1/:splat 200
+
+# Static JSON business profiles
 /businesses/* /businesses/:splat 200
+
+# Static assets
 /assets/* /assets/:splat 200
+
+# SPA fallback
 /* /index.html 200

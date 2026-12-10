@@ -6,7 +6,6 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: process.env.GITHUB_PAGES === 'true' ? '/Loom-Business-Unified-QR-code-generator/' : '/',
     plugins: [
       react(),
       tailwindcss(),
