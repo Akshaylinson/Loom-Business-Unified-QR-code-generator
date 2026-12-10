@@ -18,7 +18,6 @@ export interface WorkerBindings {
   CF_PAGES_PROJECT?: string;
   CF_API_TOKEN?: string;
   ANALYTICS_ENABLED?: string;
-  PAGES_REPO?: string;
 }
 
 export default {
@@ -30,7 +29,6 @@ export default {
       productionBranch: env.PRODUCTION_BRANCH || 'main',
       draftBranch: env.DRAFT_BRANCH || 'loom-drafts',
       publicOrigin: env.PUBLIC_ORIGIN || DEFAULT_PUBLIC_ORIGIN,
-      pagesRepo: env.PAGES_REPO,
       cfAccountId: env.CF_ACCOUNT_ID,
       cfPagesProject: env.CF_PAGES_PROJECT,
       cfApiToken: env.CF_API_TOKEN,

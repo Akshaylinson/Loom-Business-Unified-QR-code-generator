@@ -1,2 +1,4 @@
+/api/v1/* https://loom-api.tcrcodeless.workers.dev/api/v1/:splat 200
 /businesses/* /businesses/:splat 200
 /assets/* /assets/:splat 200
+/* /index.html 200
