@@ -93,12 +93,12 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
 
   return (
     <section aria-label="Direct merchant payment" style={cardStyle} className="rounded-[22px] bg-white border border-slate-200 shadow-sm">
-      <div className="flex items-center gap-3 rounded-t-[21px] border-b border-slate-200 px-4 py-3 sm:px-5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-black text-white border border-white/10">
+      <div className="flex items-center gap-3 rounded-t-[21px] border-b border-slate-200 px-4 py-3 sm:px-5" style={{ background: 'var(--pay-accent)' }}>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10" style={{ background: 'color-mix(in srgb, var(--pay-on-accent) 15%, transparent)', color: 'var(--pay-on-accent)' }}>
           <Wallet className="size-5" aria-hidden="true" />
         </span>
-        <h2 style={{ fontFamily: getFontFamilyCss(theme.font_family) }} className="text-base font-bold text-white">Direct Payment</h2>
-        <span className="ml-auto text-[10px] font-bold tracking-widest text-white bg-white/15 border border-white/25 rounded-full px-2 py-0.5">UPI</span>
+        <h2 style={{ fontFamily: getFontFamilyCss(theme.font_family), color: 'var(--pay-on-accent)' }} className="text-base font-bold">Direct Payment</h2>
+        <span className="ml-auto text-[10px] font-bold tracking-widest rounded-full px-2 py-0.5" style={{ color: 'var(--pay-on-accent)', background: 'color-mix(in srgb, var(--pay-on-accent) 15%, transparent)', border: '1px solid color-mix(in srgb, var(--pay-on-accent) 25%, transparent)' }}>UPI</span>
       </div>
       <div className="p-4 sm:p-5 space-y-4">
         <div className="min-w-0">
@@ -153,7 +153,8 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
               <button
                 type="button"
                 onClick={handleOpenUpiApp}
-                className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90"
+                style={{ background: 'var(--pay-accent)', color: 'var(--pay-on-accent)' }}
               >
                 <Smartphone className="w-4 h-4" aria-hidden="true" />
                 <span>Pay with UPI</span>
@@ -189,7 +190,8 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
               onTrack?.('merchant_qr_reveal');
               setShowQrModal(true);
             }}
-            className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[46px] px-4 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90"
+            style={{ background: 'var(--pay-accent)', color: 'var(--pay-on-accent)' }}
           >
             <QrCode className="w-4 h-4" aria-hidden="true" />
             <span>Show Merchant QR</span>
