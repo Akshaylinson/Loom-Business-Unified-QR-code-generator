@@ -42,11 +42,11 @@ function LinkGroup({
   if (validItems.length === 0) return null;
 
   return (
-    <section aria-label={title} className="space-y-2.5">
-      <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500 px-1">
-        {title}
-      </h2>
-      <div className="space-y-2">
+    <section aria-label={title} className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
+      <div className="px-4 py-3 sm:px-5 border-b border-slate-100">
+        <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">{title}</h2>
+      </div>
+      <div className="p-3 sm:p-4 space-y-2">
         {validItems.map(({ item, resolved }) => (
           <a
             key={item.id}
@@ -54,27 +54,20 @@ function LinkGroup({
             target={resolved.external ? '_blank' : undefined}
             rel={resolved.external ? 'noopener noreferrer' : undefined}
             onClick={() => onLinkClick?.(item)}
-            className="group min-h-[56px] w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50/70 flex items-center justify-between gap-3 transition-colors"
+            className="group min-h-[56px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-between gap-3 transition-colors"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
                 <LinkIcon type={item.type} className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <div className="text-[15px] font-medium text-slate-900 truncate">
-                  {item.label}
-                </div>
+                <div className="text-[15px] font-medium text-slate-900 truncate">{item.label}</div>
                 {item.description && (
-                  <div className="text-xs text-slate-500 truncate mt-0.5">
-                    {item.description}
-                  </div>
+                  <div className="text-xs text-slate-500 truncate mt-0.5">{item.description}</div>
                 )}
               </div>
             </div>
-            <ArrowUpRight
-              className="w-4 h-4 text-slate-400 group-hover:text-slate-700 shrink-0 transition-colors"
-              aria-hidden="true"
-            />
+            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-slate-700 shrink-0 transition-colors" aria-hidden="true" />
           </a>
         ))}
       </div>

@@ -1,4 +1,4 @@
-import { Check, MapPin, MessageCircle, Phone, Share2, UserPlus } from 'lucide-react';
+import { Check, Mail, MapPin, MessageCircle, Phone, Share2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import type { BusinessProfile } from '@shared/types';
 import { buildTelUri, buildWhatsAppUrl, generateVCard, isSafeHttpsUrl } from '@shared/utils';
@@ -7,10 +7,12 @@ import type { AnalyticsEventType } from '@shared/constants';
 interface QuickActionsProps {
   profile: BusinessProfile;
   canonicalUrl: string;
+  emailUri?: string | null;
+  onEmailClick?: () => void;
   onTrack?: (eventType: AnalyticsEventType) => void;
 }
 
-export function QuickActions({ profile, canonicalUrl, onTrack }: QuickActionsProps) {
+export function QuickActions({ profile, canonicalUrl, emailUri, onEmailClick, onTrack }: QuickActionsProps) {
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   const telUri = profile.contact.phone ? buildTelUri(profile.contact.phone) : null;
@@ -54,66 +56,66 @@ export function QuickActions({ profile, canonicalUrl, onTrack }: QuickActionsPro
     }
   };
 
+  const hasAny = telUri || waUrl || directionsUrl || emailUri;
+  if (!hasAny) return null;
+
   return (
-    <section aria-label="Quick actions" className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-      {telUri && (
-        <a
-          href={telUri}
-          onClick={() => onTrack?.('call_click')}
-          className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-900 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-        >
-          <Phone className="w-4 h-4 text-slate-700 shrink-0" aria-hidden="true" />
-          <span>Call</span>
-        </a>
-      )}
-
-      {waUrl && (
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => onTrack?.('whatsapp_click')}
-          className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-900 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-        >
-          <MessageCircle className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
-          <span>WhatsApp</span>
-        </a>
-      )}
-
-      {directionsUrl && (
-        <a
-          href={directionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => onTrack?.('directions_click')}
-          className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-900 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-        >
-          <MapPin className="w-4 h-4 text-slate-700 shrink-0" aria-hidden="true" />
-          <span>Directions</span>
-        </a>
-      )}
-
-      <button
-        type="button"
-        onClick={handleSaveContact}
-        className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-900 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-      >
-        <UserPlus className="w-4 h-4 text-slate-700 shrink-0" aria-hidden="true" />
-        <span>Save contact</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={handleCopyLink}
-        className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-900 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-      >
-        {copiedUrl ? (
-          <Check className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
-        ) : (
-          <Share2 className="w-4 h-4 text-slate-700 shrink-0" aria-hidden="true" />
+    <section aria-label="Quick actions" className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
+      <div className="px-4 py-3 sm:px-5 border-b border-slate-100">
+        <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">Actions</h2>
+      </div>
+      <div className="p-3 sm:p-4 space-y-2">
+        {telUri && (
+          <a href={telUri} onClick={() => onTrack?.('call_click')}
+            className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
+            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
+              <Phone className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <span className="text-[15px] font-medium text-slate-900">Call</span>
+          </a>
         )}
-        <span>{copiedUrl ? 'Link copied' : 'Copy link'}</span>
-      </button>
+        {waUrl && (
+          <a href={waUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrack?.('whatsapp_click')}
+            className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
+            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors">
+              <MessageCircle className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <span className="text-[15px] font-medium text-slate-900">WhatsApp</span>
+          </a>
+        )}
+        {directionsUrl && (
+          <a href={directionsUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrack?.('directions_click')}
+            className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
+            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
+              <MapPin className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <span className="text-[15px] font-medium text-slate-900">Directions</span>
+          </a>
+        )}
+        {emailUri && (
+          <a href={emailUri} onClick={onEmailClick}
+            className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
+            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
+              <Mail className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <span className="text-[15px] font-medium text-slate-900 truncate">{profile.contact.email}</span>
+          </a>
+        )}
+        <button type="button" onClick={handleSaveContact}
+          className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
+            <UserPlus className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <span className="text-[15px] font-medium text-slate-900">Save contact</span>
+        </button>
+        <button type="button" onClick={handleCopyLink}
+          className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
+            {copiedUrl ? <Check className="w-5 h-5 text-emerald-600" aria-hidden="true" /> : <Share2 className="w-5 h-5" aria-hidden="true" />}
+          </div>
+          <span className="text-[15px] font-medium text-slate-900">{copiedUrl ? 'Link copied' : 'Copy link'}</span>
+        </button>
+      </div>
     </section>
   );
 }

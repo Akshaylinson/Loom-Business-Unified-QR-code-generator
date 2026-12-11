@@ -1,4 +1,3 @@
-import { Mail } from 'lucide-react';
 import { DEFAULT_PUBLIC_ORIGIN } from '@shared/constants';
 import type { AnalyticsEventType } from '@shared/constants';
 import type { BusinessProfile, LinkItem } from '@shared/types';
@@ -62,20 +61,9 @@ export function BusinessProfileRenderer({
           profile={profile}
           canonicalUrl={canonicalUrl}
           onTrack={(ev) => onTrack?.(ev)}
+          emailUri={emailUri}
+          onEmailClick={() => onTrack?.('email_click')}
         />
-
-        {emailUri && (
-          <section aria-label="Business email" className="pt-2">
-            <a
-              href={emailUri}
-              onClick={() => onTrack?.('email_click')}
-              className="min-h-[48px] w-full px-4 py-3 rounded-2xl border border-slate-200 hover:border-slate-300 bg-white flex items-center gap-3 text-sm text-slate-700 hover:text-slate-900 transition-colors"
-            >
-              <Mail className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
-              <span className="truncate">{profile.contact.email}</span>
-            </a>
-          </section>
-        )}
 
         <Footer minimal />
       </main>
