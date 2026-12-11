@@ -29,14 +29,17 @@ export function BusinessProfileRenderer({
     <div className="min-h-screen bg-white text-slate-900">
       <main className="max-w-[560px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 space-y-6">
         <BusinessHero
+          key={profile.business_id}
           profile={profile}
           canonicalUrl={canonicalUrl}
           onShare={() => onTrack?.('share_click')}
         />
 
-        <QuickActions
-          profile={profile}
-          canonicalUrl={canonicalUrl}
+        <PaymentCard
+          payment={profile.payment}
+          businessName={profile.business_name}
+          theme={profile.theme}
+          previewMode={previewMode}
           onTrack={(ev) => onTrack?.(ev)}
         />
 
@@ -51,10 +54,9 @@ export function BusinessProfileRenderer({
           }}
         />
 
-        <PaymentCard
-          payment={profile.payment}
-          businessName={profile.business_name}
-          previewMode={previewMode}
+        <QuickActions
+          profile={profile}
+          canonicalUrl={canonicalUrl}
           onTrack={(ev) => onTrack?.(ev)}
         />
 

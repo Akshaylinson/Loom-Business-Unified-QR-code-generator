@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Check, Clock, MapPin, Phone, Share2 } from 'lucide-react';
 import type { BusinessProfile } from '@shared/types';
 import { getRelativeLuminance } from '@shared/utils';
@@ -13,6 +13,10 @@ interface BusinessHeroProps {
 export function BusinessHero({ profile, canonicalUrl, onShare }: BusinessHeroProps) {
   const [copied, setCopied] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
+  const descriptionId = useId();
+  const words = profile.description?.match(/\S+/g) ?? [];
+  const hasLongDescription = words.length > 10;
 
   useEffect(() => {
     void ensureHeroFontLoaded(profile.theme.font_family);
@@ -91,7 +95,7 @@ export function BusinessHero({ profile, canonicalUrl, onShare }: BusinessHeroPro
                 {profile.category}
               </p>
             )}
-            <h1 className="text-2xl sm:text-[26px] font-bold leading-tight tracking-tight">
+            <h1 className="text-2xl sm:text-[26px] font-bold leading-tight tracking-tight break-words">
               {profile.business_name}
             </h1>
           </div>
@@ -100,15 +104,15 @@ export function BusinessHero({ profile, canonicalUrl, onShare }: BusinessHeroPro
         <button
           type="button"
           onClick={handleShare}
-          aria-label={`Share ${profile.business_name}`}
+          aria-label={copied ? 'Link copied' : `Share ${profile.business_name}`}
+          title={copied ? 'Link copied' : 'Share'}
           style={{
             borderColor: isLightBg ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.25)',
             backgroundColor: isLightBg ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.12)',
           }}
-          className="min-w-[44px] min-h-[44px] px-3 rounded-xl border inline-flex items-center justify-center gap-1.5 text-xs font-medium shrink-0 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 transition-opacity"
+          className="size-11 rounded-full border inline-flex items-center justify-center shrink-0 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 transition-opacity"
         >
           {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
-          <span className="hidden sm:inline">{copied ? 'Copied' : 'Share'}</span>
         </button>
       </div>
 
@@ -118,9 +122,22 @@ export function BusinessHero({ profile, canonicalUrl, onShare }: BusinessHeroPro
         </p>
       )}
 
-      {profile.description && (
-        <p className="mt-2 text-sm leading-relaxed opacity-85">
-          {profile.description}
+      {words.length > 0 && (
+        <p className="mt-2 text-sm leading-relaxed break-words">
+          <span id={descriptionId} className="opacity-85">
+            {hasLongDescription && !descriptionExpanded ? words.slice(0, 10).join(' ') + '…' : profile.description}
+          </span>
+          {hasLongDescription && (
+            <button
+              type="button"
+              aria-expanded={descriptionExpanded}
+              aria-controls={descriptionId}
+              onClick={() => setDescriptionExpanded(!descriptionExpanded)}
+              className="ms-1 min-h-6 rounded-sm font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {descriptionExpanded ? 'Show less' : 'Show more'}
+            </button>
+          )}
         </p>
       )}
 

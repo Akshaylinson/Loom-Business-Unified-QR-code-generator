@@ -1,18 +1,20 @@
-import { useState } from 'react';
-import { Check, Copy, ExternalLink, QrCode, Smartphone, X } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import { Check, Copy, ExternalLink, QrCode, Smartphone, Wallet, X } from 'lucide-react';
 import { PAYMENT_DISCLAIMER } from '@shared/constants';
-import type { PaymentConfig } from '@shared/types';
-import { buildUpiIntentUri, isSafeHttpsUrl, isValidUpiVpa, validateUpiAmount } from '@shared/utils';
+import type { PaymentConfig, ThemeConfig } from '@shared/types';
+import { buildUpiIntentUri, getRelativeLuminance, isSafeHttpsUrl, isValidUpiVpa, validateUpiAmount } from '@shared/utils';
 import type { AnalyticsEventType } from '@shared/constants';
+import { getFontFamilyCss } from '@/utils/fonts';
 
 interface PaymentCardProps {
   payment: PaymentConfig;
   businessName: string;
+  theme: ThemeConfig;
   previewMode?: boolean;
   onTrack?: (eventType: AnalyticsEventType) => void;
 }
 
-export function PaymentCard({ payment, businessName, previewMode = false, onTrack }: PaymentCardProps) {
+export function PaymentCard({ payment, businessName, theme, previewMode = false, onTrack }: PaymentCardProps) {
   const [amount, setAmount] = useState('');
   const [amountError, setAmountError] = useState<string | null>(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -30,6 +32,12 @@ export function PaymentCard({ payment, businessName, previewMode = false, onTrac
   if (!hasValidUpi && !hasValidPaymentUrl && !hasQrImage) {
     return null;
   }
+
+  const darkBackground = getRelativeLuminance(theme.background_color) < getRelativeLuminance(theme.font_color);
+  const cardStyle = {
+    '--pay-accent': darkBackground ? theme.background_color : theme.font_color,
+    '--pay-on-accent': darkBackground ? theme.font_color : theme.background_color,
+  } as CSSProperties;
 
   const handleAmountChange = (val: string) => {
     setAmount(val);
@@ -84,15 +92,19 @@ export function PaymentCard({ payment, businessName, previewMode = false, onTrac
   };
 
   return (
-    <section aria-label="Direct merchant payment" className="space-y-2.5">
-      <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500 px-1">
-        Direct Payment
-      </h2>
-      <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+    <section aria-label="Direct merchant payment" style={cardStyle} className="rounded-[22px] bg-white border border-slate-200 shadow-sm">
+      <div className="flex items-center gap-3 rounded-t-[21px] border-b border-slate-200 px-4 py-3 sm:px-5"
+        style={{ backgroundColor: 'color-mix(in srgb, var(--pay-accent) 6%, white)' }}>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-(--pay-accent) text-(--pay-on-accent)">
+          <Wallet className="size-5" aria-hidden="true" />
+        </span>
+        <h2 style={{ fontFamily: getFontFamilyCss(theme.font_family) }} className="text-base font-bold text-slate-900">Direct Payment</h2>
+      </div>
+      <div className="p-4 sm:p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500">Verified merchant payee</p>
-            <p className="text-base font-semibold text-slate-900 mt-0.5 truncate">
+            <p className="text-base font-semibold text-slate-900 mt-0.5 break-words">
               {payment.payee_name}
             </p>
             {payment.upi_id && (
@@ -147,7 +159,7 @@ export function PaymentCard({ payment, businessName, previewMode = false, onTrac
               <button
                 type="button"
                 onClick={handleOpenUpiApp}
-                className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
+                className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-(--pay-accent) text-(--pay-on-accent) hover:brightness-110 text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
                 <Smartphone className="w-4 h-4" aria-hidden="true" />
                 <span>Pay with UPI</span>
@@ -183,7 +195,7 @@ export function PaymentCard({ payment, businessName, previewMode = false, onTrac
               onTrack?.('merchant_qr_reveal');
               setShowQrModal(true);
             }}
-            className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
+            className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-(--pay-accent) text-(--pay-on-accent) hover:brightness-110 text-sm font-semibold inline-flex items-center justify-center gap-2"
           >
             <QrCode className="w-4 h-4" aria-hidden="true" />
             <span>Show Merchant QR</span>
