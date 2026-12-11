@@ -468,6 +468,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     const auth = await requireAdmin(c);
     if (auth instanceof Response) return auth;
     const env = getEnv();
+    const requestId = (c.get('requestId' as never) as string | undefined) ?? crypto.randomUUID();
 
     const q = (c.req.query('q') ?? '').trim().toLowerCase();
     const statusFilter = (c.req.query('status') ?? '').trim();
@@ -475,7 +476,13 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     const page = Math.max(1, Number(c.req.query('page') ?? 1) || 1);
     const pageSize = Math.min(100, Math.max(1, Number(c.req.query('pageSize') ?? 20) || 20));
 
-    const records = await env.storage.listBusinesses();
+    let records: Awaited<ReturnType<typeof env.storage.listBusinesses>>;
+    try {
+      records = await env.storage.listBusinesses();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Storage unavailable';
+      return errorJson(c, 503, 'STORAGE_UNAVAILABLE', `GitHub API temporarily unavailable: ${msg}`, requestId);
+    }
     let summaries = records.map((rec) => {
       const current = rec.draft ?? rec.published;
       return {
@@ -946,7 +953,13 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     }
 
     if (!env.analyticsDb) return c.json({ data: { items: [] } });
-    const records = await env.storage.listBusinesses();
+    let records: Awaited<ReturnType<typeof env.storage.listBusinesses>>;
+    try {
+      records = await env.storage.listBusinesses();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Storage unavailable';
+      return errorJson(c, 503, 'STORAGE_UNAVAILABLE', `GitHub API temporarily unavailable: ${msg}`, requestId);
+    }
     const items = await queryAnalyticsBusinesses(env.analyticsDb, from, to, records);
     return c.json({ data: { items } });
   });
