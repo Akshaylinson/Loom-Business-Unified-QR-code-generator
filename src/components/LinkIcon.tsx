@@ -22,7 +22,31 @@ const BRAND_ICON: Partial<Record<LinkType, { src: string; bg: string }>> = {
 export function LinkIcon({ type, className = 'w-5 h-5' }: { type: LinkType; className?: string }) {
   const brand = BRAND_ICON[type];
   if (brand) {
-    return <img src={brand.src} alt="" aria-hidden="true" className={className} style={{ objectFit: 'contain' }} loading="lazy" />;
+    return (
+      <img
+        src={brand.src}
+        alt=""
+        aria-hidden="true"
+        className={className}
+        style={{ objectFit: 'contain' }}
+        loading="lazy"
+        onError={(e) => {
+          const img = e.currentTarget;
+          img.style.display = 'none';
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2');
+          svg.setAttribute('stroke-linecap', 'round');
+          svg.setAttribute('stroke-linejoin', 'round');
+          svg.setAttribute('aria-hidden', 'true');
+          svg.setAttribute('class', img.className);
+          svg.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>';
+          img.parentNode?.insertBefore(svg, img);
+        }}
+      />
+    );
   }
   // phone / custom fallback
   return (
