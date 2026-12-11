@@ -2,7 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { LINK_TYPE_META } from '@shared/constants';
 import type { LinkItem } from '@shared/types';
 import { buildMailtoUri, buildTelUri, isSafeHttpsUrl, sortLinksStable } from '@shared/utils';
-import { LinkIcon } from './LinkIcon';
+import { LinkIcon, getLinkIconStyle } from './LinkIcon';
 
 interface LinkListProps {
   links: LinkItem[];
@@ -57,7 +57,13 @@ function LinkGroup({
             className="group min-h-[56px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-between gap-3 transition-colors"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                style={(() => {
+                  const s = getLinkIconStyle(item.type);
+                  return s.bg ? { background: s.bg, color: s.fg } : { backgroundColor: '#f1f5f9', color: '#334155' };
+                })()}
+              >
                 <LinkIcon type={item.type} className="w-5 h-5" />
               </div>
               <div className="min-w-0">
