@@ -377,9 +377,22 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     const auth = await requireAdmin(c);
     if (auth instanceof Response) return auth;
     const env = getEnv();
+    const requestId = (c.get('requestId' as never) as string | undefined) ?? crypto.randomUUID();
 
-    const records = await env.storage.listBusinesses();
-    const history = await env.storage.listPublishHistory();
+    let records: Awaited<ReturnType<typeof env.storage.listBusinesses>>;
+    let history: Awaited<ReturnType<typeof env.storage.listPublishHistory>>;
+    try {
+      [records, history] = await Promise.all([
+        env.storage.listBusinesses(),
+        env.storage.listPublishHistory(),
+      ]);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Storage unavailable';
+      if (msg.includes('rate limit') || msg.includes('GitHub API error')) {
+        return errorJson(c, 503, 'STORAGE_UNAVAILABLE', `GitHub API temporarily unavailable: ${msg}`, requestId);
+      }
+      throw err;
+    }
 
     let publishedActive = 0;
     let publishedInactive = 0;
