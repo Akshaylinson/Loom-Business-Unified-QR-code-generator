@@ -2,7 +2,7 @@ import { Mail } from 'lucide-react';
 import { DEFAULT_PUBLIC_ORIGIN } from '@shared/constants';
 import type { AnalyticsEventType } from '@shared/constants';
 import type { BusinessProfile, LinkItem } from '@shared/types';
-import { buildCanonicalProfileUrl, buildMailtoUri, getRelativeLuminance } from '@shared/utils';
+import { buildCanonicalProfileUrl, buildMailtoUri } from '@shared/utils';
 import { BusinessHero } from './BusinessHero';
 import { Footer } from './Footer';
 import { LinkList } from './LinkList';
@@ -25,19 +25,15 @@ export function BusinessProfileRenderer({
   const canonicalUrl = buildCanonicalProfileUrl(configuredOrigin, profile.business_id);
   const emailUri = profile.contact.email ? buildMailtoUri(profile.contact.email) : null;
 
-  const isDarkTheme = getRelativeLuminance(profile.theme.background_color) < 0.15;
-  const gridColor = isDarkTheme ? 'rgba(255,255,255,0.06)' : '#e2e8f0';
-  const gridOpacity = isDarkTheme ? 1 : 0.7;
-
   return (
-    <div className="min-h-screen text-slate-900 relative" style={{ backgroundColor: profile.theme.background_color }}>
+    <div className="min-h-screen relative" style={{ backgroundColor: profile.theme.background_color }}>
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
         style={{
-          backgroundImage: `linear-gradient(to right, ${gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${gridColor} 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)`,
           backgroundSize: '32px 32px',
-          opacity: gridOpacity,
+          opacity: 0.7,
         }}
       />
       <main className="relative z-10 max-w-[560px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 space-y-6">
