@@ -91,45 +91,31 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
     }
   };
 
-  const cardBg = theme.background_color;
-  const cardFg = theme.font_color;
-  const accentBg = darkBackground ? theme.background_color : theme.font_color;
-  const accentFg = darkBackground ? theme.font_color : theme.background_color;
-  const subText = darkBackground
-    ? `color-mix(in srgb, ${cardFg} 55%, ${cardBg})`
-    : `color-mix(in srgb, ${cardFg} 55%, ${cardBg})`;
-  const borderColor = darkBackground
-    ? `color-mix(in srgb, ${cardFg} 15%, ${cardBg})`
-    : `color-mix(in srgb, ${cardFg} 15%, ${cardBg})`;
-
   return (
-    <section aria-label="Direct merchant payment" style={{ ...cardStyle, backgroundColor: cardBg, borderColor }} className="rounded-[22px] border shadow-sm">
-      <div className="flex items-center gap-3 rounded-t-[21px] border-b px-4 py-3 sm:px-5"
-        style={{ backgroundColor: `color-mix(in srgb, ${accentBg} 10%, ${cardBg})`, borderColor }}>
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: accentBg, color: accentFg }}>
+    <section aria-label="Direct merchant payment" style={cardStyle} className="rounded-[22px] bg-white border border-slate-200 shadow-sm">
+      <div className="flex items-center gap-3 rounded-t-[21px] border-b border-slate-200 px-4 py-3 sm:px-5 bg-gradient-to-r from-indigo-50 to-purple-50">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white">
           <Wallet className="size-5" aria-hidden="true" />
         </span>
-        <h2 style={{ fontFamily: getFontFamilyCss(theme.font_family), color: cardFg }} className="text-base font-bold">Direct Payment</h2>
+        <h2 style={{ fontFamily: getFontFamilyCss(theme.font_family) }} className="text-base font-bold text-slate-900">Direct Payment</h2>
+        <span className="ml-auto text-[10px] font-bold tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-full px-2 py-0.5">UPI</span>
       </div>
       <div className="p-4 sm:p-5 space-y-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium" style={{ color: subText }}>Verified merchant payee</p>
-          <p className="text-base font-semibold mt-0.5 break-words" style={{ color: cardFg }}>
-            {payment.payee_name}
-          </p>
+          <p className="text-xs font-medium text-slate-500">Verified merchant payee</p>
+          <p className="text-base font-semibold text-slate-900 mt-0.5 break-words">{payment.payee_name}</p>
           {payment.upi_id && (
             <span className="inline-flex items-center gap-1.5 mt-1">
-              <span className="text-sm font-mono break-all" style={{ color: subText }}>{payment.upi_id}</span>
+              <span className="text-sm font-mono text-slate-600 break-all">{payment.upi_id}</span>
               <button
                 type="button"
                 onClick={handleCopyUpi}
                 aria-label={copiedUpi ? 'Copied' : 'Copy UPI ID'}
-                className="shrink-0 rounded-md p-0.5 transition-colors hover:opacity-70"
-                style={{ color: subText }}
+                className="shrink-0 rounded p-0.5 text-slate-400 hover:text-slate-700 transition-colors"
               >
                 {copiedUpi
-                  ? <Check className="w-[1em] h-[1em] text-emerald-500" style={{ fontSize: '0.875rem' }} aria-hidden="true" />
-                  : <Copy className="w-[1em] h-[1em]" style={{ fontSize: '0.875rem' }} aria-hidden="true" />}
+                  ? <Check className="w-[0.875rem] h-[0.875rem] text-emerald-500" aria-hidden="true" />
+                  : <Copy className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />}
               </button>
             </span>
           )}
@@ -138,11 +124,11 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
         {hasValidUpi && (
           <div className="space-y-3">
             <div>
-              <label htmlFor="loom-upi-amount" className="block text-xs font-medium mb-1.5" style={{ color: subText }}>
+              <label htmlFor="loom-upi-amount" className="block text-xs font-medium text-slate-600 mb-1.5">
                 Amount in INR (optional)
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium" style={{ color: subText }}>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
                   ₹
                 </span>
                 <input
@@ -153,8 +139,7 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
                   onChange={(e) => handleAmountChange(e.target.value)}
                   placeholder="0.00"
                   aria-invalid={amountError ? 'true' : 'false'}
-                  style={{ backgroundColor: `color-mix(in srgb, ${cardFg} 5%, ${cardBg})`, color: cardFg, borderColor }}
-                  className="w-full min-h-[44px] pl-8 pr-4 py-2 rounded-xl border text-sm font-mono placeholder:opacity-40 focus:outline-none"
+                  className="w-full min-h-[44px] pl-8 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-400"
                 />
               </div>
               {amountError && (
@@ -168,8 +153,7 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
               <button
                 type="button"
                 onClick={handleOpenUpiApp}
-                style={{ backgroundColor: accentBg, color: accentFg }}
-                className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl hover:brightness-110 text-sm font-semibold inline-flex items-center justify-center gap-2"
+                className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
                 <Smartphone className="w-4 h-4" aria-hidden="true" />
                 <span>Pay with UPI</span>
@@ -182,8 +166,7 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
                     onTrack?.('merchant_qr_reveal');
                     setShowQrModal(true);
                   }}
-                  style={{ borderColor, color: cardFg, backgroundColor: `color-mix(in srgb, ${cardFg} 5%, ${cardBg})` }}
-                  className="min-h-[46px] px-4 py-2.5 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
+                  className="min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-slate-900 text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <QrCode className="w-4 h-4" aria-hidden="true" />
                   <span>Merchant QR</span>
@@ -192,8 +175,8 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
             </div>
 
             {desktopHint && (
-            <div className="rounded-xl p-3 text-xs leading-relaxed" style={{ backgroundColor: `color-mix(in srgb, ${cardFg} 6%, ${cardBg})`, color: subText }}>
-                UPI apps open directly on mobile phones. On desktop, scan the Merchant QR (if shown) or copy the UPI ID <span className="font-mono font-medium" style={{ color: cardFg }}>{payment.upi_id}</span> into your UPI app.
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed">
+                UPI apps open directly on mobile phones. On desktop, scan the Merchant QR (if shown) or copy the UPI ID <span className="font-mono font-medium">{payment.upi_id}</span> into your UPI app.
               </div>
             )}
           </div>
@@ -206,8 +189,7 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
               onTrack?.('merchant_qr_reveal');
               setShowQrModal(true);
             }}
-            style={{ backgroundColor: accentBg, color: accentFg }}
-            className="w-full min-h-[46px] px-4 py-2.5 rounded-xl hover:brightness-110 text-sm font-semibold inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
           >
             <QrCode className="w-4 h-4" aria-hidden="true" />
             <span>Show Merchant QR</span>
@@ -227,22 +209,27 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
           </a>
         )}
 
-        {/* UPI app icons */}
-        <div className="flex items-center gap-2 flex-wrap border-t pt-3" style={{ borderColor }}>
-          <span className="text-xs" style={{ color: subText }}>Supported by</span>
+        {/* UPI app badges */}
+        <div className="flex items-center gap-2 flex-wrap border-t border-slate-100 pt-3">
+          <span className="text-xs text-slate-400">Pay via</span>
           {[
-            { name: 'GPay', src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Google_Pay_Logo.svg/120px-Google_Pay_Logo.svg.png' },
-            { name: 'PhonePe', src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/PhonePe_Logo.svg/120px-PhonePe_Logo.svg.png' },
-            { name: 'Paytm', src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/120px-Paytm_Logo_%28standalone%29.svg.png' },
-            { name: 'BHIM', src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/120px-UPI-Logo-vector.svg.png' },
+            { name: 'GPay', color: '#1a73e8' },
+            { name: 'PhonePe', color: '#5f259f' },
+            { name: 'Paytm', color: '#002970' },
+            { name: 'BHIM', color: '#00529b' },
+            { name: 'Amazon Pay', color: '#ff9900' },
           ].map((app) => (
-            <img key={app.name} src={app.src} alt={app.name} className="h-5 w-auto object-contain opacity-80" />
+            <span
+              key={app.name}
+              className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
+              style={{ color: app.color, borderColor: `${app.color}40`, backgroundColor: `${app.color}10` }}
+            >
+              {app.name}
+            </span>
           ))}
         </div>
 
-        <p className="text-xs leading-relaxed" style={{ color: subText }}>
-          {PAYMENT_DISCLAIMER}
-        </p>
+        <p className="text-xs text-slate-500 leading-relaxed">{PAYMENT_DISCLAIMER}</p>
       </div>
 
       {showQrModal && payment.qr_image_url && (
