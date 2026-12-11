@@ -26,14 +26,13 @@ export function BusinessProfileRenderer({
   const emailUri = profile.contact.email ? buildMailtoUri(profile.contact.email) : null;
 
   return (
-    <div className="min-h-screen relative" style={{ backgroundColor: profile.theme.background_color }}>
+    <div className="min-h-screen relative" style={{ backgroundColor: '#ffffff' }}>
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
         style={{
-          backgroundImage: `linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(to right, #d1d5db 1px, transparent 1px), linear-gradient(to bottom, #d1d5db 1px, transparent 1px)`,
           backgroundSize: '32px 32px',
-          opacity: 0.7,
         }}
       />
       <main className="relative z-10 max-w-[560px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 space-y-6">
