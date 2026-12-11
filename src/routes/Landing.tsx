@@ -94,7 +94,7 @@ export function LandingPage() {
             <div className="lg:col-span-5">
               <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8">
                 <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-                  <div className="rounded-2xl bg-[#174936] text-white p-5 space-y-2">
+                  <div className="rounded-2xl bg-[#0f0f0f] text-white p-5 space-y-2">
                     <p className="text-[11px] font-medium opacity-80">Furniture & Homeware</p>
                     <h2 className="text-lg font-bold tracking-tight">Malabar Timber & Craft</h2>
                     <p className="text-xs opacity-85 leading-relaxed">
