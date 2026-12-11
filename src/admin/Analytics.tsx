@@ -294,6 +294,29 @@ export function AdminAnalyticsPage() {
               ))}
             </div>
           )}
+          {(() => {
+            const PAYMENT_LABELS: Record<string, string> = {
+              upi_intent: 'Pay with UPI tapped',
+              upi_copy: 'UPI ID copied',
+              merchant_qr_reveal: 'Merchant QR opened',
+              payment_link_click: 'Payment link clicked',
+            };
+            const rows = detail.by_event_type.filter((e) => PAYMENT_LABELS[e.event_type]);
+            if (rows.length === 0) return null;
+            return (
+              <div className="mt-4">
+                <p className="text-xs font-semibold text-slate-700 mb-2">Payment Card Activity</p>
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
+                  {rows.map((e) => (
+                    <div key={e.event_type} className="px-4 py-3 flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-900">{PAYMENT_LABELS[e.event_type]}</span>
+                      <span className="font-mono font-semibold text-slate-900">{e.count} times</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </section>
       )}
     </div>
