@@ -956,9 +956,8 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     let records: Awaited<ReturnType<typeof env.storage.listBusinesses>>;
     try {
       records = await env.storage.listBusinesses();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Storage unavailable';
-      return errorJson(c, 503, 'STORAGE_UNAVAILABLE', `GitHub API temporarily unavailable: ${msg}`, requestId);
+    } catch {
+      records = [];
     }
     const items = await queryAnalyticsBusinesses(env.analyticsDb, from, to, records);
     return c.json({ data: { items } });
@@ -1021,7 +1020,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
       return errorJson(c, 400, 'INVALID_UUID', 'Invalid business UUID', requestId);
     }
 
-    const records = await env.storage.listBusinesses();
+    const records = await env.storage.listBusinesses().catch(() => [] as Awaited<ReturnType<typeof env.storage.listBusinesses>>);
     const csv = env.analyticsDb
       ? await exportAnalyticsCsv(env.analyticsDb, from, to, records, businessId)
       : 'day_ist,business_id,business_name,event_type,dimension,count\r\n';

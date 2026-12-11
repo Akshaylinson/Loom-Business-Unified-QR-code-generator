@@ -219,7 +219,7 @@ export class GitHubStorageAdapter implements StorageAdapter {
       records.push(await evaluateBusinessRecord(draft, published, metadata));
     }
 
-    this.listCache = { expiresAt: Date.now() + 15_000, records };
+    this.listCache = { expiresAt: Date.now() + 60_000, records };
     return records;
   }
 
