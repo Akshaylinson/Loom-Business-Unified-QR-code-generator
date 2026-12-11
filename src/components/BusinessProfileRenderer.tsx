@@ -26,8 +26,17 @@ export function BusinessProfileRenderer({
   const emailUri = profile.contact.email ? buildMailtoUri(profile.contact.email) : null;
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <main className="max-w-[560px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 space-y-6">
+    <div className="min-h-screen text-slate-900 relative" style={{ backgroundColor: profile.theme.background_color }}>
+      {/* Subtle mesh/dot pattern overlay */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          backgroundImage: `radial-gradient(circle, color-mix(in srgb, ${profile.theme.font_color} 7%, transparent) 1px, transparent 1px)`,
+          backgroundSize: '24px 24px',
+        }}
+      />
+      <main className="relative z-10 max-w-[560px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 space-y-6">
         <BusinessHero
           key={profile.business_id}
           profile={profile}
