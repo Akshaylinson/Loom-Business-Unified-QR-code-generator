@@ -1,4 +1,4 @@
-import { Check, Mail, MapPin, MessageCircle, Phone, Share2, UserPlus } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import type { BusinessProfile } from '@shared/types';
 import { buildTelUri, buildWhatsAppUrl, generateVCard, isSafeHttpsUrl } from '@shared/utils';
@@ -68,8 +68,8 @@ export function QuickActions({ profile, canonicalUrl, emailUri, onEmailClick, on
         {telUri && (
           <a href={telUri} onClick={() => onTrack?.('call_click')}
             className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
-              <Phone className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#f0fdf4' }}>
+              <img src="https://cdn.simpleicons.org/phone/16a34a" alt="" aria-hidden="true" className="w-5 h-5 object-contain" loading="lazy" />
             </div>
             <span className="text-[15px] font-medium text-slate-900">Call</span>
           </a>
@@ -77,8 +77,8 @@ export function QuickActions({ profile, canonicalUrl, emailUri, onEmailClick, on
         {waUrl && (
           <a href={waUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrack?.('whatsapp_click')}
             className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors">
-              <MessageCircle className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#f0fdf4' }}>
+              <img src="https://cdn.simpleicons.org/whatsapp/25d366" alt="" aria-hidden="true" className="w-5 h-5 object-contain" loading="lazy" />
             </div>
             <span className="text-[15px] font-medium text-slate-900">WhatsApp</span>
           </a>
@@ -86,8 +86,8 @@ export function QuickActions({ profile, canonicalUrl, emailUri, onEmailClick, on
         {directionsUrl && (
           <a href={directionsUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrack?.('directions_click')}
             className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
-              <MapPin className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#fff1f2' }}>
+              <img src="https://cdn.simpleicons.org/googlemaps/EA4335" alt="" aria-hidden="true" className="w-5 h-5 object-contain" loading="lazy" />
             </div>
             <span className="text-[15px] font-medium text-slate-900">Directions</span>
           </a>
@@ -95,23 +95,25 @@ export function QuickActions({ profile, canonicalUrl, emailUri, onEmailClick, on
         {emailUri && (
           <a href={emailUri} onClick={onEmailClick}
             className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
-              <Mail className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#fff1f2' }}>
+              <img src="https://cdn.simpleicons.org/gmail/EA4335" alt="" aria-hidden="true" className="w-5 h-5 object-contain" loading="lazy" />
             </div>
             <span className="text-[15px] font-medium text-slate-900 truncate">{profile.contact.email}</span>
           </a>
         )}
         <button type="button" onClick={handleSaveContact}
           className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
-          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
-            <UserPlus className="w-5 h-5" aria-hidden="true" />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#eff6ff' }}>
+            <img src="https://cdn.simpleicons.org/googlecontacts/4285F4" alt="" aria-hidden="true" className="w-5 h-5 object-contain" loading="lazy" />
           </div>
           <span className="text-[15px] font-medium text-slate-900">Save contact</span>
         </button>
         <button type="button" onClick={handleCopyLink}
           className="group min-h-[52px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center gap-3.5 transition-colors">
-          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-colors">
-            {copiedUrl ? <Check className="w-5 h-5 text-emerald-600" aria-hidden="true" /> : <Share2 className="w-5 h-5" aria-hidden="true" />}
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#f8fafc' }}>
+            {copiedUrl
+              ? <Check className="w-5 h-5 text-emerald-600" aria-hidden="true" />
+              : <img src="https://cdn.simpleicons.org/sharex/000000" alt="" aria-hidden="true" className="w-5 h-5 object-contain" loading="lazy" />}
           </div>
           <span className="text-[15px] font-medium text-slate-900">{copiedUrl ? 'Link copied' : 'Copy link'}</span>
         </button>
