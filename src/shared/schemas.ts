@@ -111,6 +111,10 @@ export const LinkItemSchema = z
       }
       return;
     }
+    if (item.type === 'wifi') {
+      // Wi-Fi password — any non-empty string up to 2048 chars, no URL validation needed
+      return;
+    }
     if (!isSafeHttpsUrl(item.url)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['url'], message: 'External link URL must use HTTPS' });
     }

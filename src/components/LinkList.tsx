@@ -1,4 +1,5 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Wifi } from 'lucide-react';
+import { useState } from 'react';
 import { LINK_TYPE_META } from '@shared/constants';
 import type { LinkItem } from '@shared/types';
 import { buildMailtoUri, buildTelUri, isSafeHttpsUrl, sortLinksStable } from '@shared/utils';
@@ -26,6 +27,37 @@ function resolveLinkHref(link: LinkItem): { href: string; external: boolean } | 
   return { href: link.url, external: true };
 }
 
+function WifiCopyButton({ item }: { item: LinkItem }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(item.url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* ignore */ }
+  };
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="group min-h-[56px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-between gap-3 transition-colors"
+    >
+      <div className="flex items-center gap-3.5 min-w-0">
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#f0f9ff' }}>
+          <Wifi className="w-5 h-5" style={{ color: '#0ea5e9' }} aria-hidden="true" />
+        </div>
+        <div className="min-w-0">
+          <div className="text-[15px] font-medium text-slate-900 truncate">{item.label}</div>
+          {item.description && <div className="text-xs text-slate-500 truncate mt-0.5">{item.description}</div>}
+        </div>
+      </div>
+      {copied
+        ? <Check className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
+        : <Copy className="w-4 h-4 text-slate-400 group-hover:text-slate-700 shrink-0 transition-colors" aria-hidden="true" />}
+    </button>
+  );
+}
+
 function LinkGroup({
   title,
   items,
@@ -35,11 +67,13 @@ function LinkGroup({
   items: LinkItem[];
   onLinkClick?: (link: LinkItem) => void;
 }) {
+  const wifiItems = items.filter((item) => item.type === 'wifi');
   const validItems = items
+    .filter((item) => item.type !== 'wifi')
     .map((item) => ({ item, resolved: resolveLinkHref(item) }))
     .filter((entry): entry is { item: LinkItem; resolved: { href: string; external: boolean } } => entry.resolved !== null);
 
-  if (validItems.length === 0) return null;
+  if (wifiItems.length === 0 && validItems.length === 0) return null;
 
   return (
     <section aria-label={title} className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
@@ -47,6 +81,7 @@ function LinkGroup({
         <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">{title}</h2>
       </div>
       <div className="p-3 sm:p-4 space-y-2">
+        {wifiItems.map((item) => <WifiCopyButton key={item.id} item={item} />)}
         {validItems.map(({ item, resolved }) => (
           <a
             key={item.id}

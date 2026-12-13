@@ -2,6 +2,8 @@ import type { LinkType } from '@shared/constants';
 
 const CDN = 'https://cdn.simpleicons.org';
 
+const WIFI_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="#0ea5e9"/></svg>`;
+
 const BRAND_ICON: Partial<Record<LinkType, { src: string; bg: string }>> = {
   instagram:      { src: `${CDN}/instagram/E1306C`,      bg: '#fdf2f8' },
   facebook:       { src: `${CDN}/facebook/1877f2`,       bg: '#eff6ff' },
@@ -20,6 +22,9 @@ const BRAND_ICON: Partial<Record<LinkType, { src: string; bg: string }>> = {
 };
 
 export function LinkIcon({ type, className = 'w-5 h-5' }: { type: LinkType; className?: string }) {
+  if (type === 'wifi') {
+    return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: WIFI_ICON }} />;
+  }
   const brand = BRAND_ICON[type];
   if (brand) {
     return (
@@ -57,6 +62,7 @@ export function LinkIcon({ type, className = 'w-5 h-5' }: { type: LinkType; clas
 }
 
 export function getLinkIconStyle(type: LinkType): { bg: string; fg: string } {
+  if (type === 'wifi') return { bg: '#f0f9ff', fg: 'transparent' };
   const brand = BRAND_ICON[type];
   return brand ? { bg: brand.bg, fg: 'transparent' } : { bg: '', fg: '' };
 }
