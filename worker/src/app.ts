@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import type { AnalyticsEventType } from '../../src/shared/constants';
-import { ANALYTICS_EVENT_TYPES, DEFAULT_PUBLIC_ORIGIN, LIMITS } from '../../src/shared/constants';
+import { ANALYTICS_EVENT_TYPES, COVER_FILENAME_PATTERN, DEFAULT_PUBLIC_ORIGIN, LIMITS } from '../../src/shared/constants';
 import {
   AnalyticsEventSchema,
   BootstrapAdminRequestSchema,
@@ -630,12 +630,12 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     }
 
     const body = (await c.req.json().catch(() => null)) as {
-      kind?: 'logo' | 'payment_qr';
+      kind?: 'logo' | 'cover' | 'payment_qr';
       dataUrl?: string;
       qrContentHash?: string | null;
     } | null;
 
-    if (!body || (body.kind !== 'logo' && body.kind !== 'payment_qr') || typeof body.dataUrl !== 'string') {
+    if (!body || (body.kind !== 'logo' && body.kind !== 'payment_qr' && body.kind !== 'cover') || typeof body.dataUrl !== 'string') {
       return errorJson(c, 400, 'INVALID_ASSET', 'Invalid asset upload request', requestId);
     }
 
@@ -654,7 +654,11 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
 
-    const maxBytes = body.kind === 'logo' ? LIMITS.MAX_LOGO_OUTPUT_BYTES : LIMITS.MAX_QR_ASSET_BYTES;
+    const maxBytes = {
+      logo: LIMITS.MAX_LOGO_OUTPUT_BYTES,
+      payment_qr: LIMITS.MAX_QR_ASSET_BYTES,
+      cover: LIMITS.MAX_COVER_OUTPUT_BYTES,
+    }[body.kind];
     if (bytes.byteLength > maxBytes) {
       return errorJson(
         c,
@@ -684,6 +688,21 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
         asset_url: staged.asset_url,
         content_hash: staged.content_hash,
         qr_content_hash: body.qrContentHash ?? null,
+      },
+    });
+  });
+
+  app.get('/api/v1/admin/businesses/:id/covers/:filename', async (c) => {
+    const auth = await requireAdmin(c);
+    if (auth instanceof Response) return auth;
+    const { id, filename } = c.req.param();
+    if (!UuidSchema.safeParse(id).success || !COVER_FILENAME_PATTERN.test(filename)) return c.notFound();
+    const bytes = await getEnv().storage.readStagedCover(id, filename);
+    if (!bytes) return c.notFound();
+    return new Response(new Uint8Array(bytes), {
+      headers: {
+        'Content-Type': filename.endsWith('.webp') ? 'image/webp' : 'image/png',
+        'X-Content-Type-Options': 'nosniff',
       },
     });
   });

@@ -218,7 +218,7 @@ export const adminApi = {
     apiRequest(`/admin/businesses/${id}/draft`, { method: 'PUT', body: JSON.stringify(payload) }),
   uploadAsset: async (
     id: string,
-    kind: 'logo' | 'payment_qr',
+    kind: 'logo' | 'cover' | 'payment_qr',
     dataUrl: string,
     contentHash: string,
     qrContentHash?: string | null,

@@ -30,7 +30,7 @@ export interface CreateBusinessInput {
 }
 
 export interface StagedAssetInput {
-  kind: 'logo' | 'payment_qr';
+  kind: 'logo' | 'cover' | 'payment_qr';
   bytes: Uint8Array;
   ext: 'png' | 'webp';
   contentHash: string;
@@ -51,6 +51,7 @@ export interface StorageAdapter {
     expectedRevision: number,
   ): Promise<AdminBusinessRecord>;
   stageAsset(id: string, asset: StagedAssetInput): Promise<{ asset_url: string; content_hash: string }>;
+  readStagedCover(id: string, filename: string): Promise<Uint8Array | null>;
   discardDraft(id: string): Promise<{ discarded: boolean }>;
   stageDeactivate(id: string): Promise<AdminBusinessRecord>;
   stageRestore(id: string): Promise<AdminBusinessRecord>;
@@ -174,6 +175,9 @@ export function summarizeDiff(
     diffs.push(`Name: "${published.business_name}" -> "${draft.business_name}"`);
   }
   if ('theme' in published) {
+    if ((published.cover_url ?? null) !== (draft.cover_url ?? null)) {
+      diffs.push(draft.cover_url ? 'Cover image updated' : 'Cover image removed');
+    }
     if (
       published.theme.background_color !== draft.theme.background_color ||
       published.theme.font_color !== draft.theme.font_color ||

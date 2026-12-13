@@ -53,8 +53,8 @@ export class GitHubStorageAdapter implements StorageAdapter {
 
   constructor(private readonly cfg: GitHubEnvConfig) {}
 
-  private async ghFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const res = await fetch(`https://api.github.com/repos/${this.cfg.owner}/${this.cfg.repo}${path}`, {
+  private async ghRequest(path: string, init: RequestInit = {}): Promise<Response> {
+    return fetch(`https://api.github.com/repos/${this.cfg.owner}/${this.cfg.repo}${path}`, {
       ...init,
       headers: {
         Authorization: `Bearer ${this.cfg.token}`,
@@ -64,6 +64,10 @@ export class GitHubStorageAdapter implements StorageAdapter {
         ...(init.headers ?? {}),
       },
     });
+  }
+
+  private async ghFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const res = await this.ghRequest(path, init);
     if (res.status === 409 || res.status === 422) {
       throw new StorageConflictError('Git repository reference changed concurrently. Reload and retry.');
     }
@@ -310,6 +314,16 @@ export class GitHubStorageAdapter implements StorageAdapter {
       asset_url: `/assets/businesses/${id}/${asset.contentHash.slice(0, 24)}.${asset.ext}`,
       content_hash: asset.contentHash,
     };
+  }
+
+  async readStagedCover(id: string, filename: string): Promise<Uint8Array | null> {
+    const ref = encodeURIComponent(this.cfg.draftBranch);
+    const response = await this.ghRequest(`/contents/public/assets/businesses/${id}/${filename}?ref=${ref}`, {
+      headers: { Accept: 'application/vnd.github.raw+json' },
+    });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Could not load staged cover (HTTP ${response.status})`);
+    return new Uint8Array(await response.arrayBuffer());
   }
 
   async discardDraft(id: string): Promise<{ discarded: boolean }> {

@@ -9,7 +9,7 @@ import { LocalFilesystemStorageAdapter } from '../../server/localAdapter';
 import { LocalSqliteD1 } from '../../server/localSqliteD1';
 import { toKolkataDay } from '../../src/shared/utils';
 
-test('Admin auth, draft concurrency, batch publish, payment approval, and analytics integration', async () => {
+test('Admin auth, draft concurrency, batch publish, payment approval, and analytics integration', async (t) => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'loom-int-'));
   try {
     const storage = new LocalFilesystemStorageAdapter(tmpDir);
@@ -87,13 +87,40 @@ test('Admin auth, draft concurrency, batch publish, payment approval, and analyt
     });
     assert.equal(staleSave.status, 409);
 
+    let coverUrl = '';
+    let coverRevision = b1.metadata.draft_revision;
+    await t.test('A cover upload is previewable and can only be saved to its own business', async () => {
+      const base = `http://localhost:3000/api/v1/admin/businesses/${b1.business_id}`;
+      const headers = { 'Content-Type': 'application/json', Cookie: sessionCookie, 'X-CSRF-Token': csrf };
+      const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jaksAAAAASUVORK5CYII=';
+      const upload = await app.request(`${base}/assets`, {
+        method: 'POST', headers, body: JSON.stringify({ kind: 'cover', dataUrl: `data:image/png;base64,${png}` }),
+      });
+      assert.equal(upload.status, 200);
+      coverUrl = ((await upload.json()) as { data: { asset_url: string } }).data.asset_url;
+      const preview = `${base}/covers/${path.basename(coverUrl)}`;
+      assert.equal((await app.request(preview)).status, 401);
+      const image = await app.request(preview, { headers });
+      assert.equal(image.headers.get('content-type'), 'image/png');
+      assert.deepEqual(Buffer.from(await image.arrayBuffer()), Buffer.from(png, 'base64'));
+
+      const saveCover = (url: string) => app.request(`${base}/draft`, {
+        method: 'PUT', headers,
+        body: JSON.stringify({ profile: { ...b1.draft, cover_url: url }, expected_revision: coverRevision }),
+      });
+      assert.equal((await saveCover(coverUrl.replace(b1.business_id, b2.business_id))).status, 422);
+      const saved = await saveCover(coverUrl);
+      assert.equal(saved.status, 200);
+      coverRevision = ((await saved.json()) as { data: { metadata: { draft_revision: number } } }).data.metadata.draft_revision;
+    });
+
     // 6. Batch publish both in 1 atomic commit
     const pubRes = await app.request('http://localhost:3000/api/v1/admin/publish', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: sessionCookie, 'X-CSRF-Token': csrf },
       body: JSON.stringify({
         items: [
-          { business_id: b1.business_id, expected_revision: b1.metadata.draft_revision },
+          { business_id: b1.business_id, expected_revision: coverRevision },
           { business_id: b2.business_id, expected_revision: b2.metadata.draft_revision },
         ],
         idempotency_key: 'batch-key-001',
@@ -104,6 +131,11 @@ test('Admin auth, draft concurrency, batch publish, payment approval, and analyt
     assert.equal(pubData.state, 'live');
     assert.equal(pubData.business_ids.length, 2);
     assert.equal(fs.existsSync(path.join(tmpDir, 'public/businesses', `${b1.business_id}.json`)), true);
+
+    const covered = await storage.getBusiness(b1.business_id);
+    const uncovered = await storage.getBusiness(b2.business_id);
+    assert.equal(covered?.published && 'cover_url' in covered.published && covered.published.cover_url, coverUrl);
+    assert.ok(uncovered?.published && !('cover_url' in uncovered.published));
 
     // 7. Telemetry rejects unknown UUID with 204 and records known active UUID in D1
     const unknownEv = await app.request('http://localhost:3000/api/v1/events', {

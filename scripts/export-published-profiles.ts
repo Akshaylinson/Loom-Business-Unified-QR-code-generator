@@ -31,7 +31,7 @@ for (const file of profiles) {
   if (profile.business_id !== id) throw new Error(`Mismatched business ID: ${file}`);
 
   if (profile.status === 'active') {
-    for (const url of [profile.logo_url, profile.payment.qr_image_url]) {
+    for (const url of [profile.logo_url, profile.cover_url, profile.payment.qr_image_url]) {
       if (!url || !isValidLocalAssetPath(url)) continue;
       const relative = url.slice(1);
       let bytes: Buffer;

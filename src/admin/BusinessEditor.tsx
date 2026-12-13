@@ -42,7 +42,12 @@ const TABS: Array<{ id: EditorTab; label: string }> = [
   { id: 'preview', label: 'Preview' },
 ];
 
-async function reencodeImage(file: File, maxDim: number, format: 'image/webp' | 'image/png'): Promise<string> {
+async function reencodeImage(
+  file: File,
+  maxDim: number,
+  format: 'image/webp' | 'image/png',
+  cropHeight?: number,
+): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -52,15 +57,29 @@ async function reencodeImage(file: File, maxDim: number, format: 'image/webp' | 
       i.src = url;
     });
 
-    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-    const width = Math.max(1, Math.round(img.width * scale));
-    const height = Math.max(1, Math.round(img.height * scale));
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    canvas.width = cropHeight ? maxDim : Math.max(1, Math.round(img.width * scale));
+    canvas.height = cropHeight ?? Math.max(1, Math.round(img.height * scale));
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas unavailable');
-    ctx.drawImage(img, 0, 0, width, height);
+    if (cropHeight) {
+      const ratio = maxDim / cropHeight;
+      const width = Math.min(img.width, img.height * ratio);
+      const height = width / ratio;
+      ctx.drawImage(img, (img.width - width) / 2, (img.height - height) / 2, width, height,
+        0, 0, canvas.width, canvas.height);
+      for (const quality of [0.86, 0.72, 0.55]) {
+        const dataUrl = canvas.toDataURL(format, quality);
+        const encodedLength = dataUrl.length - dataUrl.indexOf(',') - 1;
+        const maxEncodedLength = Math.floor(LIMITS.MAX_COVER_OUTPUT_BYTES / 3) * 4;
+        if (encodedLength <= maxEncodedLength) {
+          return dataUrl;
+        }
+      }
+      throw new Error('This cover is too large after compression. Try a simpler image or a JPEG.');
+    }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL(format, 0.9);
   } finally {
     URL.revokeObjectURL(url);
@@ -69,6 +88,10 @@ async function reencodeImage(file: File, maxDim: number, format: 'image/webp' | 
 
 export function AdminBusinessEditorPage() {
   const { id } = useParams<{ id: string }>();
+  return <BusinessEditor key={id} id={id} />;
+}
+
+function BusinessEditor({ id }: { id?: string }) {
   const isNew = !id || id === 'new';
   const navigate = useNavigate();
   const { notify, requestReauth } = useAdmin();
@@ -87,6 +110,7 @@ export function AdminBusinessEditorPage() {
   const [meta, setMeta] = useState<PrivateBusinessMetadata | null>(null);
   const [activeTab, setActiveTab] = useState<EditorTab>('identity');
   const [dirty, setDirty] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -188,7 +212,7 @@ export function AdminBusinessEditorPage() {
   };
 
   const handleSaveDraft = async (): Promise<AdminBusinessRecord | null> => {
-    if (!draft || !meta || !record) return null;
+    if (!draft || !meta || !record || uploadingCover) return null;
     const parsed = BusinessProfileSchema.safeParse(draft);
     if (!parsed.success) {
       const errs = parsed.error.issues.map((i) => `${i.path.join('.') || 'profile'}: ${i.message}`);
@@ -253,6 +277,27 @@ export function AdminBusinessEditorPage() {
       notify('success', 'Logo re-encoded, stripped, and staged.');
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Logo upload failed');
+    }
+  };
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !draft) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > LIMITS.MAX_COVER_INPUT_BYTES) {
+      notify('error', 'Choose a JPEG, PNG, or WebP cover up to 5 MB.');
+      return;
+    }
+    setUploadingCover(true);
+    try {
+      const dataUrl = await reencodeImage(file, LIMITS.COVER_WIDTH, 'image/webp', LIMITS.COVER_HEIGHT);
+      const res = await adminApi.uploadAsset(draft.business_id, 'cover', dataUrl, '');
+      updateDraft((p) => ({ ...p, cover_url: res.asset_url }));
+      notify('success', 'Cover uploaded. Check the crop in Preview.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Cover upload failed');
+    } finally {
+      setUploadingCover(false);
     }
   };
 
@@ -499,6 +544,7 @@ export function AdminBusinessEditorPage() {
           {record.metadata.has_pending_draft && (
             <button
               type="button"
+              disabled={uploadingCover}
               onClick={handleDiscardDraft}
               className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 hover:border-slate-300 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5"
             >
@@ -508,7 +554,7 @@ export function AdminBusinessEditorPage() {
           )}
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || uploadingCover}
             onClick={() => void handleSaveDraft()}
             className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-medium inline-flex items-center gap-1.5"
           >
@@ -622,6 +668,37 @@ export function AdminBusinessEditorPage() {
             {draft.logo_url && (
               <p className="text-xs font-mono text-slate-500">Asset: {draft.logo_url}</p>
             )}
+          </div>
+          <div className="pt-2 border-t border-slate-100 space-y-2">
+            <label htmlFor="ed-cover-file" className="block text-xs font-medium text-slate-700">
+              Cover image (optional)
+            </label>
+            <p id="ed-cover-help" className="text-xs text-slate-600">
+              For the best fit, use 1200 × 400 px. Other sizes are cropped to the center.
+              Choose a JPEG, PNG, or WebP up to 5 MB.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                id="ed-cover-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-describedby="ed-cover-help"
+                disabled={saving || uploadingCover}
+                onChange={handleCoverUpload}
+                className="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-slate-200 file:bg-slate-50 file:text-xs file:font-medium"
+              />
+              {uploadingCover && <span role="status" className="text-xs text-slate-600">Uploading cover…</span>}
+              {draft.cover_url && (
+                <button
+                  type="button"
+                  disabled={saving || uploadingCover}
+                  onClick={() => updateDraft((p) => ({ ...p, cover_url: null }))}
+                  className="text-xs text-red-700 hover:underline"
+                >
+                  Remove cover
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

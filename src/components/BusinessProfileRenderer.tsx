@@ -33,7 +33,8 @@ export function BusinessProfileRenderer({
     }}>
       <main className="max-w-[560px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 space-y-6">
         <BusinessHero
-          key={profile.business_id}
+          key={`${profile.business_id}/${profile.cover_url ?? ''}`}
+          previewMode={previewMode}
           profile={profile}
           canonicalUrl={canonicalUrl}
           onShare={() => onTrack?.('share_click')}

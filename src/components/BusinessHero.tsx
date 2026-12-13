@@ -3,7 +3,7 @@ import { Check, Clock, MapPin, Phone, Share2 } from 'lucide-react';
 import type { BusinessProfile } from '@shared/types';
 import { getRelativeLuminance } from '@shared/utils';
 import { ensureHeroFontLoaded, getFontFamilyCss } from '@/utils/fonts';
-import { DEFAULT_PUBLIC_ORIGIN } from '@shared/constants';
+import { DEFAULT_PUBLIC_ORIGIN, LIMITS } from '@shared/constants';
 
 const PUBLIC_ORIGIN = (import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined) || DEFAULT_PUBLIC_ORIGIN;
 
@@ -16,12 +16,19 @@ function resolveAssetUrl(url: string | null | undefined): string | null {
 interface BusinessHeroProps {
   profile: BusinessProfile;
   canonicalUrl: string;
+  previewMode?: boolean;
   onShare?: () => void;
 }
 
-export function BusinessHero({ profile, canonicalUrl, onShare }: BusinessHeroProps) {
+export function BusinessHero({ profile, canonicalUrl, previewMode, onShare }: BusinessHeroProps) {
   const [copied, setCopied] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  const [failedCoverUrls, setFailedCoverUrls] = useState<string[]>([]);
+  const coverUrl = profile.cover_url;
+  const stagedUrl = previewMode && coverUrl
+    ? `/api/v1/admin/businesses/${profile.business_id}/covers/${coverUrl.split('/').pop()}`
+    : null;
+  const coverSrc = [stagedUrl, coverUrl].find((url) => url && !failedCoverUrls.includes(url));
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const descriptionId = useId();
   const words = profile.description?.match(/\S+/g) ?? [];
@@ -75,14 +82,26 @@ export function BusinessHero({ profile, canonicalUrl, onShare }: BusinessHeroPro
           : 'shadow-[0_18px_42px_-14px_rgba(15,23,42,0.22)]'
       }`}
     >
-      <div className="flex items-center gap-4">
+      {coverSrc && (
+        <div className="-mx-6 -mt-6 mb-4 overflow-hidden rounded-t-[21px] sm:-mx-7 sm:-mt-7">
+          <img
+            src={coverSrc}
+            alt=""
+            width={LIMITS.COVER_WIDTH}
+            height={LIMITS.COVER_HEIGHT}
+            className="block aspect-[3/1] h-auto w-full object-cover"
+            onError={() => setFailedCoverUrls((failed) => [...failed, coverSrc])}
+          />
+        </div>
+      )}
+      <div className={coverSrc ? 'flex flex-col items-start gap-3' : 'flex items-center gap-4'}>
         {profile.logo_url && !logoError ? (
           <img
             src={resolveAssetUrl(profile.logo_url) ?? ''}
             alt={`${profile.business_name} logo`}
             referrerPolicy="no-referrer"
             onError={() => setLogoError(true)}
-            className="w-16 h-16 rounded-2xl object-cover shrink-0 bg-white/10 border border-black/10"
+            className={`w-16 h-16 object-cover shrink-0 bg-white/10 border border-black/10 ${coverSrc ? 'rounded-full' : 'rounded-2xl'}`}
           />
         ) : (
           <div
@@ -91,13 +110,13 @@ export function BusinessHero({ profile, canonicalUrl, onShare }: BusinessHeroPro
               borderColor: isLightBg ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.22)',
               backgroundColor: isLightBg ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.1)',
             }}
-            className="w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 text-xl font-semibold"
+            className={`w-14 h-14 border flex items-center justify-center shrink-0 text-xl font-semibold ${coverSrc ? 'rounded-full' : 'rounded-2xl'}`}
           >
             {profile.business_name.trim().charAt(0).toUpperCase()}
           </div>
         )}
 
-        <div className="min-w-0 flex-1">
+        <div className={coverSrc ? 'min-w-0 max-w-full' : 'min-w-0 flex-1'}>
           {profile.category && (
             <p className="text-xs font-medium tracking-wide opacity-80 mb-1 truncate">
               {profile.category}

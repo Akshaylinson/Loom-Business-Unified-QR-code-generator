@@ -53,7 +53,7 @@ for (const file of files) {
   }
 
   if (res.data.status === 'active') {
-    for (const assetUrl of [res.data.logo_url, res.data.payment.qr_image_url]) {
+    for (const assetUrl of [res.data.logo_url, res.data.cover_url, res.data.payment.qr_image_url]) {
       if (assetUrl && isValidLocalAssetPath(assetUrl)) {
         const assetFile = path.resolve(root, 'public', assetUrl.replace(/^\//, ''));
         if (!fs.existsSync(assetFile)) {

@@ -2,6 +2,7 @@ import {
   ALLOWED_ATTRIBUTION_SOURCES,
   ANALYTICS_EVENT_TYPES,
   BUSINESS_STATUSES,
+  COVER_FILENAME_PATTERN,
   FONT_ALLOWLIST,
   LIMITS,
   LINK_TYPES,
@@ -144,6 +145,7 @@ export const BusinessProfileSchema = z
     tagline: SafeText(100, 1).nullable().default(null),
     description: SafeText(500, 1).nullable().default(null),
     logo_url: AssetOrHttpsUrlSchema.nullable().default(null),
+    cover_url: z.string().max(128).nullish(),
     contact: ContactSchema,
     theme: ThemeSchema,
     links: z.array(LinkItemSchema).max(LIMITS.MAX_LINKS).default([]),
@@ -152,6 +154,12 @@ export const BusinessProfileSchema = z
     updated_at: IsoTimestampSchema,
   })
   .superRefine((profile, ctx) => {
+    if (profile.cover_url != null) {
+      const prefix = `/assets/businesses/${profile.business_id}/`;
+      if (!profile.cover_url.startsWith(prefix) || !COVER_FILENAME_PATTERN.test(profile.cover_url.slice(prefix.length))) {
+        ctx.addIssue({ code: 'custom', path: ['cover_url'], message: 'Select a cover uploaded for this business' });
+      }
+    }
     const seen = new Set<string>();
     for (let i = 0; i < profile.links.length; i++) {
       const link = profile.links[i]!;

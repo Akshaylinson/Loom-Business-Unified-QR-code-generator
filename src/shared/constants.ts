@@ -98,12 +98,18 @@ export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
 export const ALLOWED_ATTRIBUTION_SOURCES = ['qr', 'direct', 'share'] as const;
 export type AttributionSource = (typeof ALLOWED_ATTRIBUTION_SOURCES)[number];
 
+export const COVER_FILENAME_PATTERN = /^[0-9a-f]{24}\.(?:webp|png)$/;
+
 export const LIMITS = {
   MAX_LINKS: 50,
   MAX_JSON_BYTES: 65536, // 64 KiB
   MAX_LOGO_INPUT_BYTES: 2 * 1024 * 1024, // 2 MB
   MAX_LOGO_OUTPUT_BYTES: 200 * 1024, // 200 KB
   MAX_LOGO_DIMENSION: 512,
+  MAX_COVER_INPUT_BYTES: 5 * 1024 * 1024,
+  MAX_COVER_OUTPUT_BYTES: 400 * 1024,
+  COVER_WIDTH: 1200,
+  COVER_HEIGHT: 400,
   MAX_QR_ASSET_BYTES: 500 * 1024, // 500 KB
   MAX_UPI_AMOUNT_INR: 100000,
   MIN_CONTRAST_RATIO: 4.5,
