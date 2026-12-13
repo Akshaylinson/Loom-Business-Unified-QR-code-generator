@@ -104,6 +104,17 @@ test('Admin auth, draft concurrency, batch publish, payment approval, and analyt
       assert.equal(image.headers.get('content-type'), 'image/png');
       assert.deepEqual(Buffer.from(await image.arrayBuffer()), Buffer.from(png, 'base64'));
 
+      const logoUpload = await app.request(`${base}/assets`, {
+        method: 'POST', headers, body: JSON.stringify({ kind: 'logo', dataUrl: `data:image/png;base64,${png}` }),
+      });
+      assert.equal(logoUpload.status, 200);
+      const logo = ((await logoUpload.json()) as { data: { asset_url: string } }).data;
+      const logoPreview = `${base}/assets/${path.basename(logo.asset_url)}`;
+      assert.equal((await app.request(logoPreview)).status, 401);
+      const draftLogo = await app.request(logoPreview, { headers });
+      assert.equal(draftLogo.status, 200);
+      assert.deepEqual(Buffer.from(await draftLogo.arrayBuffer()), Buffer.from(png, 'base64'));
+
       const saveCover = (url: string) => app.request(`${base}/draft`, {
         method: 'PUT', headers,
         body: JSON.stringify({ profile: { ...b1.draft, cover_url: url }, expected_revision: coverRevision }),

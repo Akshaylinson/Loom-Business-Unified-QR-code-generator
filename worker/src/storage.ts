@@ -51,7 +51,7 @@ export interface StorageAdapter {
     expectedRevision: number,
   ): Promise<AdminBusinessRecord>;
   stageAsset(id: string, asset: StagedAssetInput): Promise<{ asset_url: string; content_hash: string }>;
-  readStagedCover(id: string, filename: string): Promise<Uint8Array | null>;
+  readStagedImage(id: string, filename: string): Promise<Uint8Array | null>;
   discardDraft(id: string): Promise<{ discarded: boolean }>;
   stageDeactivate(id: string): Promise<AdminBusinessRecord>;
   stageRestore(id: string): Promise<AdminBusinessRecord>;

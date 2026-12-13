@@ -316,13 +316,13 @@ export class GitHubStorageAdapter implements StorageAdapter {
     };
   }
 
-  async readStagedCover(id: string, filename: string): Promise<Uint8Array | null> {
+  async readStagedImage(id: string, filename: string): Promise<Uint8Array | null> {
     const ref = encodeURIComponent(this.cfg.draftBranch);
     const response = await this.ghRequest(`/contents/public/assets/businesses/${id}/${filename}?ref=${ref}`, {
       headers: { Accept: 'application/vnd.github.raw+json' },
     });
     if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`Could not load staged cover (HTTP ${response.status})`);
+    if (!response.ok) throw new Error(`Could not load staged image (HTTP ${response.status})`);
     return new Uint8Array(await response.arrayBuffer());
   }
 

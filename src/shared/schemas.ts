@@ -2,7 +2,7 @@ import {
   ALLOWED_ATTRIBUTION_SOURCES,
   ANALYTICS_EVENT_TYPES,
   BUSINESS_STATUSES,
-  COVER_FILENAME_PATTERN,
+  STAGED_IMAGE_FILENAME_PATTERN,
   FONT_ALLOWLIST,
   LIMITS,
   LINK_TYPES,
@@ -156,7 +156,7 @@ export const BusinessProfileSchema = z
   .superRefine((profile, ctx) => {
     if (profile.cover_url != null) {
       const prefix = `/assets/businesses/${profile.business_id}/`;
-      if (!profile.cover_url.startsWith(prefix) || !COVER_FILENAME_PATTERN.test(profile.cover_url.slice(prefix.length))) {
+      if (!profile.cover_url.startsWith(prefix) || !STAGED_IMAGE_FILENAME_PATTERN.test(profile.cover_url.slice(prefix.length))) {
         ctx.addIssue({ code: 'custom', path: ['cover_url'], message: 'Select a cover uploaded for this business' });
       }
     }

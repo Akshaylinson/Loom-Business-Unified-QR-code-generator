@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import type { AnalyticsEventType } from '../../src/shared/constants';
-import { ANALYTICS_EVENT_TYPES, COVER_FILENAME_PATTERN, DEFAULT_PUBLIC_ORIGIN, LIMITS } from '../../src/shared/constants';
+import { ANALYTICS_EVENT_TYPES, STAGED_IMAGE_FILENAME_PATTERN, DEFAULT_PUBLIC_ORIGIN, LIMITS } from '../../src/shared/constants';
 import {
   AnalyticsEventSchema,
   BootstrapAdminRequestSchema,
@@ -692,12 +692,15 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     });
   });
 
-  app.get('/api/v1/admin/businesses/:id/covers/:filename', async (c) => {
+  app.on('GET', [
+    '/api/v1/admin/businesses/:id/assets/:filename',
+    '/api/v1/admin/businesses/:id/covers/:filename',
+  ], async (c) => {
     const auth = await requireAdmin(c);
     if (auth instanceof Response) return auth;
     const { id, filename } = c.req.param();
-    if (!UuidSchema.safeParse(id).success || !COVER_FILENAME_PATTERN.test(filename)) return c.notFound();
-    const bytes = await getEnv().storage.readStagedCover(id, filename);
+    if (!UuidSchema.safeParse(id).success || !STAGED_IMAGE_FILENAME_PATTERN.test(filename)) return c.notFound();
+    const bytes = await getEnv().storage.readStagedImage(id, filename);
     if (!bytes) return c.notFound();
     return new Response(new Uint8Array(bytes), {
       headers: {

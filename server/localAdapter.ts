@@ -227,7 +227,7 @@ export class LocalFilesystemStorageAdapter implements StorageAdapter {
     };
   }
 
-  async readStagedCover(id: string, filename: string): Promise<Uint8Array | null> {
+  async readStagedImage(id: string, filename: string): Promise<Uint8Array | null> {
     const file = safeResolveInside(this.publicAssetsDir, id, filename);
     return fs.existsSync(file) ? fs.readFileSync(file) : null;
   }

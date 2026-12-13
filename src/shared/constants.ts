@@ -98,7 +98,7 @@ export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
 export const ALLOWED_ATTRIBUTION_SOURCES = ['qr', 'direct', 'share'] as const;
 export type AttributionSource = (typeof ALLOWED_ATTRIBUTION_SOURCES)[number];
 
-export const COVER_FILENAME_PATTERN = /^[0-9a-f]{24}\.(?:webp|png)$/;
+export const STAGED_IMAGE_FILENAME_PATTERN = /^[0-9a-f]{24}\.(?:webp|png)$/;
 
 export const LIMITS = {
   MAX_LINKS: 50,

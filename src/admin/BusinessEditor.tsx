@@ -13,6 +13,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import {
+  DEFAULT_PUBLIC_ORIGIN,
   FONT_ALLOWLIST,
   LIMITS,
   LINK_TYPES,
@@ -24,7 +25,8 @@ import {
 } from '@shared/constants';
 import { BusinessProfileSchema } from '@shared/schemas';
 import type { AdminBusinessRecord, BusinessProfile, LinkItem, PrivateBusinessMetadata } from '@shared/types';
-import { getContrastRatio, meetsWcagAA, parseUpiUri } from '@shared/utils';
+import { buildCanonicalProfileUrl, getContrastRatio, meetsWcagAA, parseUpiUri } from '@shared/utils';
+import { BusinessHero } from '@/components/BusinessHero';
 import { BusinessProfileRenderer } from '@/components/BusinessProfileRenderer';
 import { adminApi, ApiClientError } from '@/services/api';
 import { decodeQrFromImageSource } from '@/utils/qr';
@@ -110,7 +112,7 @@ function BusinessEditor({ id }: { id?: string }) {
   const [meta, setMeta] = useState<PrivateBusinessMetadata | null>(null);
   const [activeTab, setActiveTab] = useState<EditorTab>('identity');
   const [dirty, setDirty] = useState(false);
-  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState<'logo' | 'cover' | null>(null);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -212,7 +214,7 @@ function BusinessEditor({ id }: { id?: string }) {
   };
 
   const handleSaveDraft = async (): Promise<AdminBusinessRecord | null> => {
-    if (!draft || !meta || !record || uploadingCover) return null;
+    if (!draft || !meta || !record || uploadingImage) return null;
     const parsed = BusinessProfileSchema.safeParse(draft);
     if (!parsed.success) {
       const errs = parsed.error.issues.map((i) => `${i.path.join('.') || 'profile'}: ${i.message}`);
@@ -261,6 +263,7 @@ function BusinessEditor({ id }: { id?: string }) {
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file || !draft) return;
     if (file.type === 'image/svg+xml' || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
       notify('error', 'Only PNG, JPEG, or WebP logos are allowed (SVG rejected).');
@@ -270,6 +273,7 @@ function BusinessEditor({ id }: { id?: string }) {
       notify('error', 'Source logo exceeds 2 MB limit.');
       return;
     }
+    setUploadingImage('logo');
     try {
       const dataUrl = await reencodeImage(file, LIMITS.MAX_LOGO_DIMENSION, 'image/webp');
       const res = await adminApi.uploadAsset(draft.business_id, 'logo', dataUrl, '');
@@ -277,6 +281,8 @@ function BusinessEditor({ id }: { id?: string }) {
       notify('success', 'Logo re-encoded, stripped, and staged.');
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Logo upload failed');
+    } finally {
+      setUploadingImage(null);
     }
   };
 
@@ -288,7 +294,7 @@ function BusinessEditor({ id }: { id?: string }) {
       notify('error', 'Choose a JPEG, PNG, or WebP cover up to 5 MB.');
       return;
     }
-    setUploadingCover(true);
+    setUploadingImage('cover');
     try {
       const dataUrl = await reencodeImage(file, LIMITS.COVER_WIDTH, 'image/webp', LIMITS.COVER_HEIGHT);
       const res = await adminApi.uploadAsset(draft.business_id, 'cover', dataUrl, '');
@@ -297,7 +303,7 @@ function BusinessEditor({ id }: { id?: string }) {
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Cover upload failed');
     } finally {
-      setUploadingCover(false);
+      setUploadingImage(null);
     }
   };
 
@@ -544,7 +550,7 @@ function BusinessEditor({ id }: { id?: string }) {
           {record.metadata.has_pending_draft && (
             <button
               type="button"
-              disabled={uploadingCover}
+              disabled={uploadingImage !== null}
               onClick={handleDiscardDraft}
               className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 hover:border-slate-300 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5"
             >
@@ -554,7 +560,7 @@ function BusinessEditor({ id }: { id?: string }) {
           )}
           <button
             type="button"
-            disabled={saving || uploadingCover}
+            disabled={saving || uploadingImage !== null}
             onClick={() => void handleSaveDraft()}
             className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-medium inline-flex items-center gap-1.5"
           >
@@ -652,12 +658,15 @@ function BusinessEditor({ id }: { id?: string }) {
                 id="ed-logo-file"
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
+                disabled={saving || uploadingImage !== null}
                 onChange={handleLogoUpload}
                 className="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-slate-200 file:bg-slate-50 file:text-xs file:font-medium"
               />
+              {uploadingImage === 'logo' && <span role="status" className="text-xs text-slate-600">Uploading logo…</span>}
               {draft.logo_url && (
                 <button
                   type="button"
+                  disabled={saving || uploadingImage !== null}
                   onClick={() => updateDraft((p) => ({ ...p, logo_url: null }))}
                   className="text-xs text-red-700 hover:underline"
                 >
@@ -683,15 +692,15 @@ function BusinessEditor({ id }: { id?: string }) {
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 aria-describedby="ed-cover-help"
-                disabled={saving || uploadingCover}
+                disabled={saving || uploadingImage !== null}
                 onChange={handleCoverUpload}
                 className="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-slate-200 file:bg-slate-50 file:text-xs file:font-medium"
               />
-              {uploadingCover && <span role="status" className="text-xs text-slate-600">Uploading cover…</span>}
+              {uploadingImage === 'cover' && <span role="status" className="text-xs text-slate-600">Uploading cover…</span>}
               {draft.cover_url && (
                 <button
                   type="button"
-                  disabled={saving || uploadingCover}
+                  disabled={saving || uploadingImage !== null}
                   onClick={() => updateDraft((p) => ({ ...p, cover_url: null }))}
                   className="text-xs text-red-700 hover:underline"
                 >
@@ -1057,20 +1066,12 @@ function BusinessEditor({ id }: { id?: string }) {
           </div>
 
           <div className="lg:col-span-6 border border-slate-200 rounded-2xl bg-slate-50 p-6">
-            <p className="text-xs font-medium text-slate-500 mb-3">Isolated Hero Card Preview (outer page remains white)</p>
-            <div className="bg-white rounded-2xl p-4 border border-slate-200">
-              <div
-                style={{
-                  backgroundColor: draft.theme.background_color,
-                  color: draft.theme.font_color,
-                }}
-                className="rounded-[20px] p-6 space-y-2 shadow-md"
-              >
-                <p className="text-xs opacity-80">{draft.category || 'Category'}</p>
-                <h2 className="text-xl font-bold">{draft.business_name}</h2>
-                <p className="text-sm opacity-90">{draft.tagline || 'Tagline preview'}</p>
-              </div>
-            </div>
+            <p className="text-xs font-medium text-slate-500 mb-3">Business card preview</p>
+            <BusinessHero
+              profile={draft}
+              previewMode
+              canonicalUrl={buildCanonicalProfileUrl(import.meta.env.VITE_PUBLIC_ORIGIN || DEFAULT_PUBLIC_ORIGIN, draft.business_id)}
+            />
           </div>
         </div>
       )}
