@@ -16,18 +16,27 @@
     "opening_hours": "9:30 AM"
   },
   "theme": {
-    "background_color": "#174936",
+    "background_color": "#1E3A8A",
     "font_color": "#FFFFFF",
-    "font_family": "Poppins"
+    "font_family": "Montserrat"
   },
   "links": [
+    {
+      "id": "25b0b79b-af1f-4738-b434-0927acdc4423",
+      "type": "wifi",
+      "label": "Copy Wi-Fi Password",
+      "description": null,
+      "url": "OAGyrsetem@29533301",
+      "order": 0,
+      "enabled": true
+    },
     {
       "id": "71352ace-4968-40d7-9016-66e976aff467",
       "type": "website",
       "label": "Visit Website",
       "description": null,
       "url": "https://codelessai.in",
-      "order": 0,
+      "order": 1,
       "enabled": true
     },
     {
@@ -36,7 +45,7 @@
       "label": "Follow on Insta",
       "description": null,
       "url": "https://www.instagram.com/codelessai.in/",
-      "order": 1,
+      "order": 2,
       "enabled": true
     },
     {
@@ -45,7 +54,7 @@
       "label": "Email Us",
       "description": null,
       "url": "hello@codelessai.in",
-      "order": 2,
+      "order": 3,
       "enabled": true
     },
     {
@@ -54,7 +63,7 @@
       "label": "Visit Our Office",
       "description": null,
       "url": "https://maps.app.goo.gl/MBSSThLr8htE9quj7",
-      "order": 3,
+      "order": 4,
       "enabled": true
     },
     {
@@ -63,17 +72,17 @@
       "label": "Make a Call",
       "description": null,
       "url": "+917034607887",
-      "order": 4,
+      "order": 5,
       "enabled": true
     }
   ],
   "payment": {
     "enabled": true,
-    "upi_id": "akshaylinson24@okaxis",
-    "payee_name": "Akshaylinson",
+    "upi_id": "codelesstech24@okaxis",
+    "payee_name": "CodelessTech",
     "qr_image_url": "/assets/businesses/03c01c81-f53b-46fd-9518-f49ade86f2da/63e707133371dc488fb482d5.png",
     "payment_url": null
   },
   "created_at": "2026-12-10T20:13:12.021Z",
-  "updated_at": "2026-12-11T04:58:47.097Z"
+  "updated_at": "2026-12-13T15:57:04.773Z"
 }
