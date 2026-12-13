@@ -1,10 +1,17 @@
 import { useState, type CSSProperties } from 'react';
 import { Check, Copy, ExternalLink, QrCode, Smartphone, Wallet, X } from 'lucide-react';
-import { PAYMENT_DISCLAIMER } from '@shared/constants';
+import { PAYMENT_DISCLAIMER, DEFAULT_PUBLIC_ORIGIN } from '@shared/constants';
 import type { PaymentConfig, ThemeConfig } from '@shared/types';
 import { buildUpiIntentUri, getRelativeLuminance, isSafeHttpsUrl, isValidUpiVpa, validateUpiAmount } from '@shared/utils';
 import type { AnalyticsEventType } from '@shared/constants';
 import { getFontFamilyCss } from '@/utils/fonts';
+
+const PUBLIC_ORIGIN = (import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined) || DEFAULT_PUBLIC_ORIGIN;
+function resolveAssetUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (url.startsWith('/assets/')) return `${PUBLIC_ORIGIN}${url}`;
+  return url;
+}
 
 interface PaymentCardProps {
   payment: PaymentConfig;
@@ -258,7 +265,7 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-center">
               <img
-                src={payment.qr_image_url}
+                src={resolveAssetUrl(payment.qr_image_url) ?? ''}
                 alt={`Merchant UPI QR for ${payment.payee_name}`}
                 referrerPolicy="no-referrer"
                 className="w-60 h-60 object-contain"

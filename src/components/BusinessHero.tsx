@@ -3,6 +3,15 @@ import { Check, Clock, MapPin, Phone, Share2 } from 'lucide-react';
 import type { BusinessProfile } from '@shared/types';
 import { getRelativeLuminance } from '@shared/utils';
 import { ensureHeroFontLoaded, getFontFamilyCss } from '@/utils/fonts';
+import { DEFAULT_PUBLIC_ORIGIN } from '@shared/constants';
+
+const PUBLIC_ORIGIN = (import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined) || DEFAULT_PUBLIC_ORIGIN;
+
+function resolveAssetUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (url.startsWith('/assets/')) return `${PUBLIC_ORIGIN}${url}`;
+  return url;
+}
 
 interface BusinessHeroProps {
   profile: BusinessProfile;
@@ -69,7 +78,7 @@ export function BusinessHero({ profile, canonicalUrl, onShare }: BusinessHeroPro
       <div className="flex items-center gap-4">
         {profile.logo_url && !logoError ? (
           <img
-            src={profile.logo_url}
+            src={resolveAssetUrl(profile.logo_url) ?? ''}
             alt={`${profile.business_name} logo`}
             referrerPolicy="no-referrer"
             onError={() => setLogoError(true)}
