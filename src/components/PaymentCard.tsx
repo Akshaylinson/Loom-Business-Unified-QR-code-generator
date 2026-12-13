@@ -226,7 +226,6 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
             { name: 'PhonePe', color: '#5f259f' },
             { name: 'Paytm', color: '#002970' },
             { name: 'BHIM', color: '#00529b' },
-            { name: 'Amazon Pay', color: '#ff9900' },
           ].map((app) => (
             <span
               key={app.name}
@@ -238,7 +237,6 @@ export function PaymentCard({ payment, businessName, theme, previewMode = false,
           ))}
         </div>
 
-        <p className="text-xs text-slate-500 leading-relaxed">{PAYMENT_DISCLAIMER}</p>
       </div>
 
       {showQrModal && payment.qr_image_url && (
