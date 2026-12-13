@@ -29,6 +29,7 @@ export function BusinessProfileRenderer({
       backgroundColor: '#f8fafc',
       backgroundImage: `linear-gradient(to right, #cbd5e1 1px, transparent 1px), linear-gradient(to bottom, #cbd5e1 1px, transparent 1px)`,
       backgroundSize: '28px 28px',
+      backgroundAttachment: 'fixed',
     }}>
       <main className="max-w-[560px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 space-y-6">
         <BusinessHero
@@ -61,12 +62,13 @@ export function BusinessProfileRenderer({
         <QuickActions
           profile={profile}
           canonicalUrl={canonicalUrl}
+          theme={profile.theme}
           onTrack={(ev) => onTrack?.(ev)}
           emailUri={emailUri}
           onEmailClick={() => onTrack?.('email_click')}
         />
 
-        <Footer minimal />
+        <Footer minimal theme={profile.theme} />
       </main>
     </div>
   );
