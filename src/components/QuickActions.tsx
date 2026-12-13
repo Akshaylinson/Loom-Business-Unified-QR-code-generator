@@ -1,23 +1,29 @@
-import { Check, Copy, Mail, MapPin, Phone, Share2, UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Mail, MapPin, Phone, Share2, UserPlus } from 'lucide-react';
+import { type CSSProperties, useState } from 'react';
 import type { BusinessProfile, ThemeConfig } from '@shared/types';
 import { buildTelUri, buildWhatsAppUrl, generateVCard, getRelativeLuminance, isSafeHttpsUrl } from '@shared/utils';
 import type { AnalyticsEventType } from '@shared/constants';
 
 function themeTokens(theme?: ThemeConfig) {
-  if (!theme) return { rowBg: '#f8fafc', rowHover: '#f1f5f9', rowBorder: '#e2e8f0', iconFg: '#334155', headerText: '#64748b' };
-  const isLight = getRelativeLuminance(theme.background_color) > 0.65;
+  if (!theme) {
+    return {
+      accent: '#1e293b', onAccent: '#ffffff',
+      rowBg: '#f8fafc', rowHover: '#f1f5f9', rowBorder: 'rgba(15,23,42,0.07)',
+    };
+  }
+  const darkBg = getRelativeLuminance(theme.background_color) < getRelativeLuminance(theme.font_color);
+  const accent = darkBg ? theme.background_color : theme.font_color;
+  const onAccent = darkBg ? theme.font_color : theme.background_color;
   const hex = theme.background_color.replace('#', '');
   const r = parseInt(hex.slice(0, 2), 16);
   const g = parseInt(hex.slice(2, 4), 16);
   const b = parseInt(hex.slice(4, 6), 16);
   return {
+    accent,
+    onAccent,
     rowBg: `rgba(${r},${g},${b},0.04)`,
     rowHover: `rgba(${r},${g},${b},0.09)`,
-    rowBorder: `rgba(${r},${g},${b},0.12)`,
-    iconFg: theme.font_color,
-    headerText: theme.font_color,
-    isLight,
+    rowBorder: `rgba(${r},${g},${b},0.10)`,
   };
 }
 
@@ -78,10 +84,15 @@ export function QuickActions({ profile, canonicalUrl, theme, emailUri, onEmailCl
   const hasAny = telUri || waUrl || directionsUrl || emailUri;
   if (!hasAny) return null;
 
+  const cardStyle = { '--card-accent': tok.accent, '--card-on-accent': tok.onAccent } as CSSProperties;
+
   return (
-    <section aria-label="Quick actions" className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
-      <div className="px-4 py-3 sm:px-5 border-b border-slate-100">
-        <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">Actions</h2>
+    <section aria-label="Quick actions" style={cardStyle} className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
+      <div
+        className="flex items-center gap-2.5 rounded-t-[21px] px-4 py-3 sm:px-5"
+        style={{ background: 'var(--card-accent)', borderBottom: '1px solid color-mix(in srgb, var(--card-on-accent) 15%, transparent)' }}
+      >
+        <h2 className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--card-on-accent)' }}>Actions</h2>
       </div>
       <div className="p-3 sm:p-4 space-y-2">
         {telUri && (

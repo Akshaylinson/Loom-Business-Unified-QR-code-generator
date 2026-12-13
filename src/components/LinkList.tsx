@@ -1,5 +1,5 @@
 import { ArrowUpRight, Check, Copy, Wifi } from 'lucide-react';
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { LINK_TYPE_META } from '@shared/constants';
 import type { LinkItem, ThemeConfig } from '@shared/types';
 import { buildMailtoUri, buildTelUri, getRelativeLuminance, isSafeHttpsUrl, sortLinksStable } from '@shared/utils';
@@ -12,20 +12,28 @@ interface LinkListProps {
 }
 
 function themeTokens(theme?: ThemeConfig) {
-  if (!theme) return { iconBg: '#f1f5f9', iconFg: '#334155', rowBg: '#f8fafc', rowHover: '#f1f5f9', rowBorder: '#e2e8f0', headerText: '#64748b' };
-  const isLight = getRelativeLuminance(theme.background_color) > 0.65;
-  // accent bg = theme bg at 12% opacity over white, icon fg = theme font_color
+  if (!theme) {
+    return {
+      accent: '#1e293b', onAccent: '#ffffff',
+      rowBg: '#f8fafc', rowHover: '#f1f5f9', rowBorder: 'rgba(15,23,42,0.07)',
+      iconBg: '#f1f5f9', iconFg: '#334155',
+    };
+  }
+  const darkBg = getRelativeLuminance(theme.background_color) < getRelativeLuminance(theme.font_color);
+  const accent = darkBg ? theme.background_color : theme.font_color;
+  const onAccent = darkBg ? theme.font_color : theme.background_color;
   const hex = theme.background_color.replace('#', '');
   const r = parseInt(hex.slice(0, 2), 16);
   const g = parseInt(hex.slice(2, 4), 16);
   const b = parseInt(hex.slice(4, 6), 16);
   return {
-    iconBg: `rgba(${r},${g},${b},${isLight ? 0.12 : 0.18})`,
-    iconFg: theme.font_color,
+    accent,
+    onAccent,
     rowBg: `rgba(${r},${g},${b},0.04)`,
     rowHover: `rgba(${r},${g},${b},0.09)`,
-    rowBorder: `rgba(${r},${g},${b},0.12)`,
-    headerText: theme.font_color,
+    rowBorder: `rgba(${r},${g},${b},0.10)`,
+    iconBg: `rgba(${r},${g},${b},0.10)`,
+    iconFg: accent,
   };
 }
 
@@ -102,10 +110,20 @@ function LinkGroup({
 
   if (wifiItems.length === 0 && copyItems.length === 0 && validItems.length === 0) return null;
 
+  const cardStyle = { '--card-accent': tokens.accent, '--card-on-accent': tokens.onAccent } as CSSProperties;
+
   return (
-    <section aria-label={title} className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
-      <div className="px-4 py-3 sm:px-5 border-b border-slate-100">
-        <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">{title}</h2>
+    <section aria-label={title} style={cardStyle} className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
+      <div
+        className="flex items-center gap-2.5 rounded-t-[21px] px-4 py-3 sm:px-5"
+        style={{ background: 'var(--card-accent)', borderBottom: '1px solid color-mix(in srgb, var(--card-on-accent) 15%, transparent)' }}
+      >
+        <h2
+          className="text-xs font-bold tracking-widest uppercase"
+          style={{ color: 'var(--card-on-accent)' }}
+        >
+          {title}
+        </h2>
       </div>
       <div className="p-3 sm:p-4 space-y-2">
         {wifiItems.map((item) => <WifiCopyButton key={item.id} item={item} tokens={tokens} />)}
@@ -124,10 +142,9 @@ function LinkGroup({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                 style={(() => {
                   const s = getLinkIconStyle(item.type);
-                  // Brand icons keep their own bg; generic types use theme-derived bg
                   return s.bg ? { background: s.bg } : { background: tokens.iconBg, color: tokens.iconFg };
                 })()}
               >
