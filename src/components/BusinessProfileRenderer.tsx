@@ -48,6 +48,7 @@ export function BusinessProfileRenderer({
 
         <LinkList
           links={profile.links}
+          theme={profile.theme}
           onLinkClick={(link) => {
             if (link.type === 'google_reviews') {
               onTrack?.('review_click', link);
