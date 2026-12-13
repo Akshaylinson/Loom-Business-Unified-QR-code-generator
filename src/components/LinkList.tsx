@@ -105,7 +105,7 @@ function LinkGroup({
   return (
     <section aria-label={title} className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
       <div className="px-4 py-3 sm:px-5 border-b border-slate-100">
-        <h2 className="text-xs font-semibold tracking-wider uppercase" style={{ color: tokens.headerText, opacity: 0.55 }}>{title}</h2>
+        <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">{title}</h2>
       </div>
       <div className="p-3 sm:p-4 space-y-2">
         {wifiItems.map((item) => <WifiCopyButton key={item.id} item={item} tokens={tokens} />)}

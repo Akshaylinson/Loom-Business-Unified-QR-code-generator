@@ -81,7 +81,7 @@ export function QuickActions({ profile, canonicalUrl, theme, emailUri, onEmailCl
   return (
     <section aria-label="Quick actions" className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
       <div className="px-4 py-3 sm:px-5 border-b border-slate-100">
-        <h2 className="text-xs font-semibold tracking-wider uppercase" style={{ color: tok.headerText, opacity: 0.55 }}>Actions</h2>
+        <h2 className="text-xs font-semibold tracking-wider uppercase text-slate-500">Actions</h2>
       </div>
       <div className="p-3 sm:p-4 space-y-2">
         {telUri && (
