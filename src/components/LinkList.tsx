@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Copy, Wifi } from 'lucide-react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
 import { LINK_TYPE_META } from '@shared/constants';
 import type { LinkItem, ThemeConfig } from '@shared/types';
@@ -73,10 +73,8 @@ function WifiCopyButton({ item, useGenericIcon = false, tokens }: { item: LinkIt
       onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = tokens.rowBg; }}
     >
       <div className="flex items-center gap-3.5 min-w-0">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: useGenericIcon ? tokens.iconBg : '#f0f9ff' }}>
-          {useGenericIcon
-            ? <Copy className="w-5 h-5" style={{ color: tokens.iconFg }} aria-hidden="true" />
-            : <Wifi className="w-5 h-5" style={{ color: '#0ea5e9' }} aria-hidden="true" />}
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: tokens.iconBg }}>
+          <LinkIcon type={useGenericIcon ? 'custom' : 'wifi'} className="w-5 h-5" accentColor={tokens.accent} />
         </div>
         <div className="min-w-0">
           <div className="text-[15px] font-medium text-slate-900 truncate">{item.label}</div>
@@ -85,7 +83,7 @@ function WifiCopyButton({ item, useGenericIcon = false, tokens }: { item: LinkIt
       </div>
       {copied
         ? <Check className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
-        : <Copy className="w-4 h-4 text-slate-400 group-hover:text-slate-600 shrink-0 transition-colors" aria-hidden="true" />}
+        : <Copy className="w-4 h-4 shrink-0 transition-colors" style={{ color: tokens.accent }} aria-hidden="true" />}
     </button>
   );
 }
@@ -145,10 +143,10 @@ function LinkGroup({
                 className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                 style={(() => {
                   const s = getLinkIconStyle(item.type);
-                  return s.bg ? { background: s.bg } : { background: tokens.iconBg, color: tokens.iconFg };
+                  return s ? { background: s.bg } : { background: tokens.iconBg };
                 })()}
               >
-                <LinkIcon type={item.type} className="w-5 h-5" />
+                <LinkIcon type={item.type} className="w-5 h-5" accentColor={tokens.accent} />
               </div>
               <div className="min-w-0">
                 <div className="text-[15px] font-medium text-slate-900 truncate">{item.label}</div>
@@ -157,7 +155,7 @@ function LinkGroup({
                 )}
               </div>
             </div>
-            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-slate-600 shrink-0 transition-colors" aria-hidden="true" />
+            <ArrowUpRight className="w-4 h-4 shrink-0 transition-colors" style={{ color: tokens.accent }} aria-hidden="true" />
           </a>
         ))}
       </div>
