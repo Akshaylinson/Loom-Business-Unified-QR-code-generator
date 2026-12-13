@@ -27,7 +27,7 @@ function resolveLinkHref(link: LinkItem): { href: string; external: boolean } | 
   return { href: link.url, external: true };
 }
 
-function WifiCopyButton({ item }: { item: LinkItem }) {
+function WifiCopyButton({ item, useGenericIcon = false }: { item: LinkItem; useGenericIcon?: boolean }) {
   const [copied, setCopied] = useState(false);
   const handleCopy = async () => {
     try {
@@ -43,8 +43,10 @@ function WifiCopyButton({ item }: { item: LinkItem }) {
       className="group min-h-[56px] w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-between gap-3 transition-colors"
     >
       <div className="flex items-center gap-3.5 min-w-0">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#f0f9ff' }}>
-          <Wifi className="w-5 h-5" style={{ color: '#0ea5e9' }} aria-hidden="true" />
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: useGenericIcon ? '#f1f5f9' : '#f0f9ff' }}>
+          {useGenericIcon
+            ? <Copy className="w-5 h-5 text-slate-500" aria-hidden="true" />
+            : <Wifi className="w-5 h-5" style={{ color: '#0ea5e9' }} aria-hidden="true" />}
         </div>
         <div className="min-w-0">
           <div className="text-[15px] font-medium text-slate-900 truncate">{item.label}</div>
@@ -68,12 +70,13 @@ function LinkGroup({
   onLinkClick?: (link: LinkItem) => void;
 }) {
   const wifiItems = items.filter((item) => item.type === 'wifi');
+  const copyItems = items.filter((item) => item.type === 'custom' && !isSafeHttpsUrl(item.url));
   const validItems = items
-    .filter((item) => item.type !== 'wifi')
+    .filter((item) => item.type !== 'wifi' && !(item.type === 'custom' && !isSafeHttpsUrl(item.url)))
     .map((item) => ({ item, resolved: resolveLinkHref(item) }))
     .filter((entry): entry is { item: LinkItem; resolved: { href: string; external: boolean } } => entry.resolved !== null);
 
-  if (wifiItems.length === 0 && validItems.length === 0) return null;
+  if (wifiItems.length === 0 && copyItems.length === 0 && validItems.length === 0) return null;
 
   return (
     <section aria-label={title} className="rounded-[22px] bg-white border border-slate-200 shadow-sm overflow-hidden">
@@ -82,6 +85,7 @@ function LinkGroup({
       </div>
       <div className="p-3 sm:p-4 space-y-2">
         {wifiItems.map((item) => <WifiCopyButton key={item.id} item={item} />)}
+        {copyItems.map((item) => <WifiCopyButton key={item.id} item={item} useGenericIcon />)}
         {validItems.map(({ item, resolved }) => (
           <a
             key={item.id}

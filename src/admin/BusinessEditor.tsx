@@ -849,7 +849,7 @@ export function AdminBusinessEditorPage() {
                           links: p.links.map((l, i) => (i === idx ? { ...l, url: e.target.value } : l)),
                         }))
                       }
-                      placeholder={link.type === 'phone' ? '+919847012345' : link.type === 'email' ? 'hello@example.com' : 'https://...'}
+                      placeholder={link.type === 'phone' ? '+919847012345' : link.type === 'email' ? 'hello@example.com' : link.type === 'wifi' ? 'Wi-Fi password' : link.type === 'custom' ? 'https://... or any text to copy' : 'https://...'}
                       className="min-h-[40px] px-3 rounded-xl border border-slate-200 text-xs font-mono"
                     />
                   </div>
