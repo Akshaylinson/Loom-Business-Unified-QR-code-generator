@@ -68,7 +68,7 @@ export function BusinessProfileRenderer({
           onEmailClick={() => onTrack?.('email_click')}
         />
 
-        <Footer minimal theme={profile.theme} />
+        <Footer minimal />
       </main>
     </div>
   );
