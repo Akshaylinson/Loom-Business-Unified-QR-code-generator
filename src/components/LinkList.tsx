@@ -67,13 +67,13 @@ function WifiCopyButton({ item, useGenericIcon = false, tokens }: { item: LinkIt
     <button
       type="button"
       onClick={handleCopy}
-      style={{ backgroundColor: tokens.rowBg, borderColor: tokens.rowBorder }}
+      style={{ backgroundColor: tokens.rowBg, borderColor: tokens.accent, borderWidth: '1.5px' }}
       className="group min-h-[56px] w-full px-4 py-3 rounded-xl border flex items-center justify-between gap-3 transition-colors"
       onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = tokens.rowHover; }}
       onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = tokens.rowBg; }}
     >
       <div className="flex items-center gap-3.5 min-w-0">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: tokens.iconBg }}>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: tokens.iconBg, border: `1.5px solid ${tokens.accent}30` }}>
           <LinkIcon type={useGenericIcon ? 'custom' : 'wifi'} className="w-5 h-5" accentColor={tokens.accent} />
         </div>
         <div className="min-w-0">
@@ -133,7 +133,7 @@ function LinkGroup({
             target={resolved.external ? '_blank' : undefined}
             rel={resolved.external ? 'noopener noreferrer' : undefined}
             onClick={() => onLinkClick?.(item)}
-            style={{ backgroundColor: tokens.rowBg, borderColor: tokens.rowBorder }}
+            style={{ backgroundColor: tokens.rowBg, borderColor: tokens.accent, borderWidth: '1.5px' }}
             className="group min-h-[56px] w-full px-4 py-3 rounded-xl border flex items-center justify-between gap-3 transition-colors"
             onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.backgroundColor = tokens.rowHover; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.backgroundColor = tokens.rowBg; }}
@@ -141,10 +141,7 @@ function LinkGroup({
             <div className="flex items-center gap-3.5 min-w-0">
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={(() => {
-                  const s = getLinkIconStyle(item.type);
-                  return s ? { background: s.bg } : { background: tokens.iconBg };
-                })()}
+                style={{ background: tokens.iconBg, border: `1.5px solid ${tokens.accent}30` }}
               >
                 <LinkIcon type={item.type} className="w-5 h-5" accentColor={tokens.accent} />
               </div>
