@@ -12,6 +12,7 @@ export type ProfileLoadResult =
 export async function fetchPublicBusinessProfile(
   businessId: string,
   signal?: AbortSignal,
+  origin = '',
 ): Promise<ProfileLoadResult> {
   if (!isValidUuid(businessId)) {
     return { kind: 'invalid_uuid' };
@@ -30,7 +31,7 @@ export async function fetchPublicBusinessProfile(
   }
 
   try {
-    const res = await fetch(`/businesses/${businessId}.json`, {
+    const res = await fetch(`${origin}/businesses/${businessId}.json`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       cache: 'no-cache',

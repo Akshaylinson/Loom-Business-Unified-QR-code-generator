@@ -38,8 +38,20 @@ export class LocalSqliteD1 implements D1DatabaseLike {
   constructor(dbPath: string, migrationSqlPath: string) {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     this.db = new DatabaseSync(dbPath);
-    const migrationSql = fs.readFileSync(migrationSqlPath, 'utf-8');
-    this.db.exec(migrationSql);
+    const directory = path.dirname(migrationSqlPath);
+    this.db.exec('CREATE TABLE IF NOT EXISTS local_migrations (name TEXT PRIMARY KEY)');
+    for (const name of fs.readdirSync(directory).filter(name => /^\d+_.*\.sql$/.test(name)).sort()) {
+      if (this.db.prepare('SELECT 1 FROM local_migrations WHERE name=?').get(name)) continue;
+      this.db.exec('BEGIN');
+      try {
+        this.db.exec(fs.readFileSync(path.join(directory, name), 'utf8'));
+        this.db.prepare('INSERT INTO local_migrations VALUES (?)').run(name);
+        this.db.exec('COMMIT');
+      } catch (error) {
+        this.db.exec('ROLLBACK');
+        throw error;
+      }
+    }
   }
 
   prepare(query: string): D1PreparedStatementLike {

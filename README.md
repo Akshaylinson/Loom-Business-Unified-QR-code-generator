@@ -137,3 +137,7 @@ Only profiles on the data repository's `main` are published. For existing Worker
 - **Backup**: Mirror the private GitHub repository securely and export D1 daily aggregates periodically via `/api/v1/admin/analytics/export`.
 - **Rollback**: Use Cloudflare Pages rollback for immediate static site recovery, or create a new reviewed revert commit on `main` (never force-push destructive Git history). If payment details change on rollback, re-verify merchant approval before re-publishing.
 # Loom-Business-Unified-QR-code-generator
+
+## Loom Tap
+
+Admin NFC Studio prepares optional NFC stickers, cards and stands for the same free business profile as a Loom QR code. See the [operator guide and physical acceptance checklist](docs/loom-tap.md) and [deployment and rollback instructions](DEPLOYMENT.md#loom-tap-release-and-rollback).

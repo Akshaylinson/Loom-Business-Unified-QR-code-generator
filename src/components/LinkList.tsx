@@ -54,11 +54,12 @@ function resolveLinkHref(link: LinkItem): { href: string; external: boolean } | 
   return { href: link.url, external: true };
 }
 
-function WifiCopyButton({ item, useGenericIcon = false, tokens }: { item: LinkItem; useGenericIcon?: boolean; tokens: ReturnType<typeof themeTokens> }) {
+function WifiCopyButton({ item, useGenericIcon = false, tokens, onCopy }: { item: LinkItem; useGenericIcon?: boolean; tokens: ReturnType<typeof themeTokens>; onCopy?: () => void }) {
   const [copied, setCopied] = useState(false);
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(item.url);
+      onCopy?.();
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch { /* ignore */ }
@@ -124,7 +125,7 @@ function LinkGroup({
         </h2>
       </div>
       <div className="p-3 sm:p-4 space-y-2">
-        {wifiItems.map((item) => <WifiCopyButton key={item.id} item={item} tokens={tokens} />)}
+        {wifiItems.map((item) => <WifiCopyButton key={item.id} item={item} tokens={tokens} onCopy={() => onLinkClick?.(item)} />)}
         {copyItems.map((item) => <WifiCopyButton key={item.id} item={item} useGenericIcon tokens={tokens} />)}
         {validItems.map(({ item, resolved }) => (
           <a

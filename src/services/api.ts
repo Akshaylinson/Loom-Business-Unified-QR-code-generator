@@ -1,3 +1,4 @@
+import type { TapTag, TagAction, AccessSource } from '@shared/nfc';
 import type {
   AdminBusinessRecord,
   ApiErrorBody,
@@ -91,6 +92,7 @@ export interface OverviewStats {
   recent_businesses: BusinessListSummary[];
   recent_publishes: PublishRecord[];
   analytics_30d: {
+    nfc_visits: number;
     profile_visits: number;
     qr_visits: number;
     total_interactions: number;
@@ -103,12 +105,12 @@ export interface AnalyticsSummaryResponse {
   analytics_enabled: boolean;
   totals: {
     profile_visits: number;
-    qr_visits: number;
+    qr_visits: number; nfc_visits: number; other_visits: number;
     total_interactions: number;
     engagement_ratio: number | null;
     active_businesses_with_traffic: number;
   };
-  daily_series: Array<{ day: string; visits: number; qr_visits: number; interactions: number }>;
+  daily_series: Array<{ day: string; visits: number; qr_visits: number; nfc_visits: number; other_visits: number; interactions: number }>;
   by_event_type: Array<{ event_type: AnalyticsEventType; count: number }>;
 }
 
@@ -117,7 +119,7 @@ export interface AnalyticsBusinessRow {
   business_name: string;
   status: string;
   visits: number;
-  qr_visits: number;
+  qr_visits: number; nfc_visits: number; other_visits: number;
   interactions: number;
   engagement_ratio: number | null;
 }
@@ -126,9 +128,10 @@ export interface AnalyticsBusinessDetail {
   business_id: string;
   business_name: string;
   range: { from: string; to: string; timezone: string };
-  totals: { visits: number; qr_visits: number; interactions: number; engagement_ratio: number | null };
-  daily_series: Array<{ day: string; visits: number; qr_visits: number; interactions: number }>;
+  totals: { visits: number; qr_visits: number; nfc_visits: number; other_visits: number; interactions: number; engagement_ratio: number | null };
+  daily_series: Array<{ day: string; visits: number; qr_visits: number; nfc_visits: number; other_visits: number; interactions: number }>;
   by_event_type: Array<{ event_type: string; count: number }>;
+  tag_breakdown: Array<Pick<TapTag, 'id'|'label'|'product'|'placement'|'status'> & {visits: number; last_visit: string | null}>;
   link_breakdown: Array<{ link_id: string; label: string; link_type: string; clicks: number; deleted: boolean }>;
 }
 
@@ -262,18 +265,27 @@ export const adminApi = {
   }): Promise<PublishRecord> =>
     apiRequest('/admin/publish', { method: 'POST', body: JSON.stringify(payload) }),
   getPublishStatus: (commit: string): Promise<PublishRecord> => apiRequest(`/admin/publish/${commit}`),
-  getAnalyticsSummary: (from: string, to: string, eventType?: string): Promise<AnalyticsSummaryResponse> => {
+  listTags: (business: string): Promise<{items: TapTag[]}> => apiRequest(`/admin/businesses/${business}/tags`),
+  registerTag: (business: string, data: Pick<TapTag,'label'|'product'|'chip'|'capacity'|'placement'|'notes'|'unit_cost_inr'> & {requestId:string}): Promise<TapTag> =>
+    apiRequest(`/admin/businesses/${business}/tags`, {method:'POST',body:JSON.stringify(data)}),
+  changeTag: (tag: TapTag, action: TagAction, observed?: string): Promise<TapTag> =>
+    apiRequest(`/admin/businesses/${tag.business_id}/tags/${tag.id}`, {
+      method:'PATCH',body:JSON.stringify({action,revision:tag.revision,observed}),
+    }),
+  getAnalyticsSummary: (from: string, to: string, eventType?: string, source?: AccessSource): Promise<AnalyticsSummaryResponse> => {
     const sp = new URLSearchParams({ from, to });
+    if (source) sp.set('source', source);
     if (eventType) sp.set('eventType', eventType);
     return apiRequest(`/admin/analytics/summary?${sp.toString()}`);
   },
-  getAnalyticsBusinesses: (from: string, to: string): Promise<{ items: AnalyticsBusinessRow[] }> =>
-    apiRequest(`/admin/analytics/businesses?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
-  getAnalyticsBusinessDetail: (id: string, from: string, to: string): Promise<AnalyticsBusinessDetail> =>
-    apiRequest(`/admin/analytics/businesses/${id}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
-  getAnalyticsExportUrl: (from: string, to: string, businessId?: string): string => {
+  getAnalyticsBusinesses: (from: string, to: string, source?: AccessSource): Promise<{ items: AnalyticsBusinessRow[] }> =>
+    apiRequest(`/admin/analytics/businesses?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${source ? '&source=' + source : ''}`),
+  getAnalyticsBusinessDetail: (id: string, from: string, to: string, source?: AccessSource): Promise<AnalyticsBusinessDetail> =>
+    apiRequest(`/admin/analytics/businesses/${id}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${source ? '&source=' + source : ''}`),
+  getAnalyticsExportUrl: (from: string, to: string, businessId?: string, source?: AccessSource): string => {
     const sp = new URLSearchParams({ from, to });
     if (businessId) sp.set('businessId', businessId);
+    if (source) sp.set('source',source);
     return `/api/v1/admin/analytics/export?${sp.toString()}`;
   },
   getSettings: (): Promise<AdminSettingsInfo> => apiRequest('/admin/settings'),

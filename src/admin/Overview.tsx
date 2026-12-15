@@ -87,7 +87,7 @@ export function AdminOverviewPage() {
             {data.analytics_30d.profile_visits}
           </p>
           <p className="text-xs text-slate-400 mt-1">
-            {data.analytics_30d.qr_visits} QR-attributed · {data.analytics_30d.total_interactions} actions
+            {data.analytics_30d.qr_visits} QR visits · {data.analytics_30d.nfc_visits} NFC visits · {data.analytics_30d.total_interactions} actions
           </p>
         </div>
       </section>

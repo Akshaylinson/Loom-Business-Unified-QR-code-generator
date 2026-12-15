@@ -290,6 +290,7 @@ export const AnalyticsEventSchema = z.object({
   linkId: UuidSchema.optional(),
   linkType: z.enum(LINK_TYPES).optional(),
   source: z.enum(ALLOWED_ATTRIBUTION_SOURCES).optional(),
+  tagId: z.string().max(32).optional().catch(undefined),
   eventId: UuidSchema,
 });
 

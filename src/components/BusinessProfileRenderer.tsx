@@ -52,7 +52,9 @@ export function BusinessProfileRenderer({
           links={profile.links}
           theme={profile.theme}
           onLinkClick={(link) => {
-            if (link.type === 'google_reviews') {
+            if (link.type === 'wifi') {
+              onTrack?.('wifi_copy', link);
+            } else if (link.type === 'google_reviews') {
               onTrack?.('review_click', link);
             } else {
               onTrack?.('link_click', link);

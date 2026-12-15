@@ -92,10 +92,11 @@ export const ANALYTICS_EVENT_TYPES = [
   'merchant_qr_reveal',
   'upi_copy',
   'payment_link_click',
+  'wifi_copy',
 ] as const;
 export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
 
-export const ALLOWED_ATTRIBUTION_SOURCES = ['qr', 'direct', 'share'] as const;
+export const ALLOWED_ATTRIBUTION_SOURCES = ['qr', 'direct', 'share', 'nfc'] as const;
 export type AttributionSource = (typeof ALLOWED_ATTRIBUTION_SOURCES)[number];
 
 export const STAGED_IMAGE_FILENAME_PATTERN = /^[0-9a-f]{24}\.(?:webp|png)$/;

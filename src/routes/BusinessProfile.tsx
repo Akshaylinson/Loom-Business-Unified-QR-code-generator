@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { TAG_ID } from '@shared/nfc';
 import { RefreshCw } from 'lucide-react';
 import type { AttributionSource } from '@shared/constants';
-import { ALLOWED_ATTRIBUTION_SOURCES, LINK_TYPE_META } from '@shared/constants';
+import { ALLOWED_ATTRIBUTION_SOURCES } from '@shared/constants';
 import { fetchPublicBusinessProfile, type ProfileLoadResult } from '@/services/profiles';
 import { trackPublicEvent } from '@/services/telemetry';
 import { BusinessProfileRenderer } from '@/components/BusinessProfileRenderer';
 import { Unavailable } from './Unavailable';
 import { NotFound } from './NotFound';
+
+// React Router supplies a location object per navigation. Reuse its anonymous event
+// ID if React remounts the profile during that navigation; reloads get a new ID.
+const visitIds = new WeakMap<object,string>();
 
 function parseSource(raw: string | null): AttributionSource {
   if (raw && (ALLOWED_ATTRIBUTION_SOURCES as readonly string[]).includes(raw)) {
@@ -17,6 +22,7 @@ function parseSource(raw: string | null): AttributionSource {
 }
 
 export function BusinessProfilePage() {
+  const location = useLocation();
   const { uuid } = useParams<{ uuid: string }>();
   const [searchParams] = useSearchParams();
   const [state, setState] = useState<{ uuid: string | undefined; result: ProfileLoadResult | null }>({
@@ -27,6 +33,8 @@ export function BusinessProfilePage() {
   const visitedKeyRef = useRef<string | null>(null);
 
   const source = parseSource(searchParams.get('src'));
+  const rawTag = searchParams.get('tag') ?? '';
+  const tagId = source === 'nfc' && TAG_ID.test(rawTag) ? rawTag : undefined;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,13 +74,19 @@ export function BusinessProfilePage() {
       const desc = res.profile.tagline || res.profile.description || `${res.profile.business_name} on Loom`;
       document.querySelector('meta[name="description"]')?.setAttribute('content', desc);
 
-      const visitKey = `${res.profile.business_id}:${source}:${reloadToken}`;
+      const visitKey = `${location.key}:${res.profile.business_id}:${source}:${tagId ?? ''}:${reloadToken}`;
       if (visitedKeyRef.current !== visitKey) {
         visitedKeyRef.current = visitKey;
+        let eventId = visitIds.get(location);
+        if (!eventId && typeof crypto.randomUUID === 'function') {
+          eventId = crypto.randomUUID();
+          visitIds.set(location,eventId);
+        }
         trackPublicEvent({
+          eventId,
           businessId: res.profile.business_id,
           eventType: 'profile_visit',
-          source,
+          source, tagId,
         });
       }
     } else if (res?.kind === 'ok') {
@@ -82,7 +96,7 @@ export function BusinessProfilePage() {
     return () => {
       meta?.setAttribute('content', 'index, follow');
     };
-  }, [state, uuid, source, reloadToken]);
+  }, [state, uuid, source, tagId, reloadToken, location]);
 
   const currentResult = state.uuid === uuid ? state.result : null;
 
@@ -142,9 +156,8 @@ export function BusinessProfilePage() {
       onTrack={(eventType, link) => {
         trackPublicEvent({
           businessId: profile.business_id,
-          eventType,
+          eventType, source, tagId,
           ...(link ? { linkId: link.id, linkType: link.type } : {}),
-          ...(link && LINK_TYPE_META[link.type]?.section === 'reviews' ? {} : {}),
         });
       }}
     />

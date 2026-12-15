@@ -10,6 +10,7 @@ import {
 
 interface QRPreviewProps {
   payload: string;
+  combinedAccessory?: boolean;
   businessName?: string;
   businessId?: string;
   paymentEnabled?: boolean;
@@ -23,6 +24,7 @@ type PrintFormat = 'counter_a5' | 'visiting_card' | 'shop_sticker';
 
 export function QRPreview({
   payload,
+  combinedAccessory = false,
   businessName,
   businessId,
   paymentEnabled = false,
@@ -128,7 +130,7 @@ export function QRPreview({
     triggerDownload(blob, `${slug}.svg`);
   };
 
-  const printCaption = paymentEnabled ? 'Scan to connect & pay' : 'Scan to connect';
+  const printCaption = combinedAccessory && scanVerified ? 'TAP OR SCAN' : paymentEnabled ? 'Scan to connect & pay' : 'Scan to connect';
 
   return (
     <div className="space-y-6">
@@ -395,6 +397,7 @@ export function QRPreview({
                   {businessName || 'Loom QR'}
                 </h3>
                 <p className="text-xs font-medium text-slate-700">{printCaption}</p>
+                {combinedAccessory && scanVerified && <p className="text-xs">One QR. Every Connection.</p>}
                 {printFormat === 'visiting_card' && (canonicalDisplayUrl || businessId) && (
                   <p className="text-[10px] font-mono text-slate-500 break-all pt-2">
                     {canonicalDisplayUrl || businessId}

@@ -40,7 +40,7 @@ export function PrivacyPage() {
         <section className="space-y-3 text-sm text-slate-700 leading-relaxed">
           <h2 className="text-lg font-semibold text-slate-900">2. Privacy-Preserving Analytics</h2>
           <p>
-            Loom records only aggregate daily interaction counts per business (such as profile visits, QR attribution, and link clicks) in Asia/Kolkata daily buckets. We do not use third-party tracking cookies, do not persist IP addresses, do not fingerprint devices, and never record UPI payment amounts or customer identities.
+            Loom counts visits and interactions by business and day in Asia/Kolkata. QR and NFC attribution comes from the link opened. Registered tag links also contribute a per-tag count and last visit time. Random event receipts briefly suppress duplicate submissions. We do not use third-party tracking cookies, do not persist IP addresses, do not fingerprint devices, and never record UPI payment amounts or customer identities.
           </p>
           <p>
             Loom respects Global Privacy Control (GPC) and Do Not Track (DNT) browser signals automatically. You can also toggle browser opt-out below:

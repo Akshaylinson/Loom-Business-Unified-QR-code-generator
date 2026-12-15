@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { DEFAULT_PUBLIC_ORIGIN } from '@shared/constants';
 import type { BusinessListSummary } from '@shared/types';
 import { buildCanonicalProfileUrl, isProductionOrigin } from '@shared/utils';
+import { AccessoryCheck } from './AccessoryCheck';
 import { QRPreview } from '@/components/QRPreview';
 import { adminApi } from '@/services/api';
 
 export function AdminQRGeneratorPage() {
   const { id } = useParams<{ id?: string }>();
   const [businesses, setBusinesses] = useState<BusinessListSummary[]>([]);
+  const [pairedBusiness,setPairedBusiness] = useState('');
   const [selectedId, setSelectedId] = useState<string>(id ?? '');
 
   useEffect(() => {
@@ -28,6 +30,7 @@ export function AdminQRGeneratorPage() {
   const configuredOrigin =
     (import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined) ||
     DEFAULT_PUBLIC_ORIGIN;
+  const onAccessoryReady = useCallback((ready:boolean)=>setPairedBusiness(ready ? selectedId : ''),[selectedId]);
   const qrPayload = selected ? buildCanonicalProfileUrl(configuredOrigin, selected.business_id, 'qr') : '';
   const canonicalDisplayUrl = selected ? buildCanonicalProfileUrl(configuredOrigin, selected.business_id) : '';
   const nonProd = !isProductionOrigin(configuredOrigin);
@@ -60,7 +63,10 @@ export function AdminQRGeneratorPage() {
       </div>
 
       {selected ? (
+        <>
+        <AccessoryCheck key={selectedId} businessId={selectedId} qr={qrPayload} onReady={onAccessoryReady}/>
         <QRPreview
+          combinedAccessory={pairedBusiness===selectedId}
           payload={qrPayload}
           businessName={selected.business_name}
           businessId={selected.business_id}
@@ -69,6 +75,7 @@ export function AdminQRGeneratorPage() {
           isUnpublishedDraft={!selected.last_published_at}
           isNonProductionOrigin={nonProd}
         />
+        </>
       ) : (
         <div className="border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
           Select or create a business first to generate its permanent QR code.

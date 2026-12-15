@@ -13,7 +13,7 @@ import {
   UpdateDraftRequestSchema,
   UuidSchema,
 } from '../../src/shared/schemas';
-import { sha256Hex, toKolkataDay } from '../../src/shared/utils';
+import { sha256Hex, shiftKolkataDay, toKolkataDay } from '../../src/shared/utils';
 import {
   createReauthProof,
   createSignedSession,
@@ -34,6 +34,7 @@ import {
   validateDateRange,
   type D1DatabaseLike,
 } from './analyticsDb';
+import { Registration, TagChange, registerTag, updateTag } from './nfcInventory';
 import { StorageConflictError, StorageValidationError, type StorageAdapter } from './storage';
 
 export interface AppRuntimeEnv {
@@ -51,6 +52,9 @@ export interface AppRuntimeEnv {
 }
 
 const SESSION_COOKIE_NAME = 'loom_session';
+// Production creates an app per request. Keep throttles for the lifetime of the isolate.
+const eventsLimiter = new SlidingWindowLimiter(120, 60_000);
+const inventoryLimiter = new SlidingWindowLimiter(60, 60_000);
 
 function parseCookies(cookieHeader: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};
@@ -144,7 +148,6 @@ function verifyImageMagicBytes(bytes: Uint8Array): 'png' | 'webp' | null {
 export function createLoomApp(getEnv: () => AppRuntimeEnv) {
   const app = new Hono();
   const loginLimiter = new SlidingWindowLimiter(5, 5 * 60 * 1000);
-  const eventsLimiter = new SlidingWindowLimiter(120, 60 * 1000);
 
   const ALLOWED_ORIGINS = [
     'https://loom-business-unified-qr-code-generator.pages.dev',
@@ -157,7 +160,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     if (ALLOWED_ORIGINS.includes(origin)) {
       c.header('Access-Control-Allow-Origin', origin);
       c.header('Access-Control-Allow-Credentials', 'true');
-      c.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+      c.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
       c.header('Access-Control-Allow-Headers', 'Content-Type,X-CSRF-Token,X-Requested-With');
       c.header('Access-Control-Max-Age', '86400');
     }
@@ -434,7 +437,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     });
 
     const today = toKolkataDay(new Date());
-    const from30 = new Date(Date.now() - 29 * 86400 * 1000).toISOString().slice(0, 10);
+    const from30 = shiftKolkataDay(today, -29);
     const analyticsSummary = env.analyticsDb
       ? await queryAnalyticsSummary(env.analyticsDb, from30, today)
       : null;
@@ -457,6 +460,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
         analytics_30d: {
           profile_visits: analyticsSummary?.totals.profile_visits ?? 0,
           qr_visits: analyticsSummary?.totals.qr_visits ?? 0,
+          nfc_visits: analyticsSummary?.totals.nfc_visits ?? 0,
           total_interactions: analyticsSummary?.totals.total_interactions ?? 0,
           engagement_ratio: analyticsSummary?.totals.engagement_ratio ?? null,
         },
@@ -913,6 +917,48 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     return c.json({ data: status });
   });
 
+  app.on(['GET','POST','PATCH'], ['/api/v1/admin/businesses/:id/tags','/api/v1/admin/businesses/:id/tags/:tag'], async c => {
+    const auth = await requireAdmin(c);
+    if (auth instanceof Response) return auth;
+    const { analyticsDb: db, publicOrigin, storage } = getEnv();
+    const requestId = c.get('requestId' as never) as string;
+    const id = c.req.param('id');
+    if (!UuidSchema.safeParse(id).success) return errorJson(c,400,'INVALID_UUID','Invalid business UUID',requestId);
+    if (!db) return errorJson(c,503,'NO_INVENTORY','NFC inventory is unavailable',requestId);
+    if (c.req.method !== 'GET') {
+      if (!inventoryLimiter.check(auth.username).allowed) return errorJson(c,429,'RATE_LIMIT','Too many inventory changes. Try again in a minute.',requestId);
+      inventoryLimiter.recordFailure(auth.username);
+    }
+    const tag = c.req.param('tag');
+    if (c.req.method === 'GET' && !tag) {
+      const rows = await db.prepare('SELECT * FROM nfc_tags WHERE business_id=? ORDER BY created_at DESC').bind(id).all();
+      return c.json({ data: { items: rows.results } });
+    }
+    const body = await c.req.json().catch(() => null);
+    if (c.req.method === 'POST' && !tag) {
+      const parsed = Registration.safeParse(body);
+      if (!parsed.success) return errorJson(c,422,'INVALID_TAG','Invalid tag registration fields',requestId);
+      if (!await storage.getBusiness(id)) return errorJson(c,404,'NOT_FOUND','Business not found',requestId);
+      return c.json({ data: await registerTag(db,publicOrigin,id,parsed.data) },201);
+    }
+    if (c.req.method === 'PATCH' && tag) {
+      const parsed = TagChange.safeParse(body);
+      if (!parsed.success) return errorJson(c,422,'INVALID_CHANGE','Invalid inventory action',requestId);
+      if (parsed.data.action === 'distribute' && !await storage.isPublishedBusinessValidForTelemetry(id)) {
+        return errorJson(c,409,'NOT_LIVE','Verify that the published profile is active before distribution.',requestId);
+      }
+      const changed = await updateTag(db,publicOrigin,id,tag,parsed.data);
+      if (!changed) return errorJson(c,409,'TAG_CONFLICT','Tag state or destination differs. Reload inventory before retrying.',requestId);
+      return c.json({ data: changed });
+    }
+    return c.notFound();
+  });
+
+  app.use('/api/v1/admin/analytics/*', async (c,next) => {
+    const filter = c.req.query('source');
+    if (filter && !['qr','nfc','other'].includes(filter)) return c.json({ error: { code: 'INVALID_SOURCE', message: 'Invalid access source' } },400);
+    await next();
+  });
   // --- ADMIN ANALYTICS ---
 
   app.get('/api/v1/admin/analytics/summary', async (c) => {
@@ -922,7 +968,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     const requestId = (c.get('requestId' as never) as string | undefined) ?? crypto.randomUUID();
 
     const today = toKolkataDay(new Date());
-    const from = c.req.query('from') ?? new Date(Date.now() - 29 * 86400 * 1000).toISOString().slice(0, 10);
+    const from = c.req.query('from') ?? shiftKolkataDay(today, -29);
     const to = c.req.query('to') ?? today;
     const rangeCheck = validateDateRange(from, to);
     if (!rangeCheck.valid) {
@@ -945,7 +991,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
           analytics_enabled: false,
           totals: {
             profile_visits: 0,
-            qr_visits: 0,
+            qr_visits: 0, nfc_visits: 0, other_visits: 0,
             total_interactions: 0,
             engagement_ratio: null,
             active_businesses_with_traffic: 0,
@@ -956,7 +1002,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
       });
     }
 
-    const summary = await queryAnalyticsSummary(env.analyticsDb, from, to, eventType);
+    const summary = await queryAnalyticsSummary(env.analyticsDb, from, to, eventType, c.req.query('source'));
     return c.json({ data: { ...summary, analytics_enabled: env.analyticsEnabled } });
   });
 
@@ -967,7 +1013,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     const requestId = (c.get('requestId' as never) as string | undefined) ?? crypto.randomUUID();
 
     const today = toKolkataDay(new Date());
-    const from = c.req.query('from') ?? new Date(Date.now() - 29 * 86400 * 1000).toISOString().slice(0, 10);
+    const from = c.req.query('from') ?? shiftKolkataDay(today, -29);
     const to = c.req.query('to') ?? today;
     const rangeCheck = validateDateRange(from, to);
     if (!rangeCheck.valid) {
@@ -981,7 +1027,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     } catch {
       records = [];
     }
-    const items = await queryAnalyticsBusinesses(env.analyticsDb, from, to, records);
+    const items = await queryAnalyticsBusinesses(env.analyticsDb, from, to, records, c.req.query('source'));
     return c.json({ data: { items } });
   });
 
@@ -997,7 +1043,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     }
 
     const today = toKolkataDay(new Date());
-    const from = c.req.query('from') ?? new Date(Date.now() - 29 * 86400 * 1000).toISOString().slice(0, 10);
+    const from = c.req.query('from') ?? shiftKolkataDay(today, -29);
     const to = c.req.query('to') ?? today;
     const rangeCheck = validateDateRange(from, to);
     if (!rangeCheck.valid) {
@@ -1011,15 +1057,15 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
           business_id: id,
           business_name: record?.draft?.business_name ?? id,
           range: { from, to, timezone: 'Asia/Kolkata' },
-          totals: { visits: 0, qr_visits: 0, interactions: 0, engagement_ratio: null },
+          totals: { visits: 0, qr_visits: 0, nfc_visits: 0, other_visits: 0, interactions: 0, engagement_ratio: null },
           daily_series: [],
           by_event_type: [],
-          link_breakdown: [],
+          link_breakdown: [], tag_breakdown: [],
         },
       });
     }
 
-    const detail = await queryAnalyticsBusinessDetail(env.analyticsDb, id, from, to, record);
+    const detail = await queryAnalyticsBusinessDetail(env.analyticsDb, id, from, to, record, c.req.query('source'));
     return c.json({ data: detail });
   });
 
@@ -1030,7 +1076,7 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
     const requestId = (c.get('requestId' as never) as string | undefined) ?? crypto.randomUUID();
 
     const today = toKolkataDay(new Date());
-    const from = c.req.query('from') ?? new Date(Date.now() - 29 * 86400 * 1000).toISOString().slice(0, 10);
+    const from = c.req.query('from') ?? shiftKolkataDay(today, -29);
     const to = c.req.query('to') ?? today;
     const rangeCheck = validateDateRange(from, to);
     if (!rangeCheck.valid) {
@@ -1044,8 +1090,8 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
 
     const records = await env.storage.listBusinesses().catch(() => [] as Awaited<ReturnType<typeof env.storage.listBusinesses>>);
     const csv = env.analyticsDb
-      ? await exportAnalyticsCsv(env.analyticsDb, from, to, records, businessId)
-      : 'day_ist,business_id,business_name,event_type,dimension,count\r\n';
+      ? await exportAnalyticsCsv(env.analyticsDb, from, to, records, businessId, c.req.query('source'))
+      : 'day_ist,business_id,business_name,event_type,dimension,count,source\r\n';
 
     c.header('Content-Type', 'text/csv; charset=utf-8');
     c.header('Content-Disposition', `attachment; filename="loom-analytics-${from}-to-${to}.csv"`);
@@ -1120,15 +1166,12 @@ export function createLoomApp(getEnv: () => AppRuntimeEnv) {
       return c.body(null, 204);
     }
 
-    const validTarget = await env.storage.isPublishedBusinessValidForTelemetry(
-      parsed.data.businessId,
-      parsed.data.linkId,
-    );
-    if (!validTarget) {
-      return c.body(null, 204);
-    }
-
     try {
+      const validTarget = await env.storage.isPublishedBusinessValidForTelemetry(
+        parsed.data.businessId, parsed.data.linkId,
+      );
+      if (!validTarget) return c.body(null, 204);
+
       await recordAnalyticsEvent(env.analyticsDb, parsed.data);
     } catch {
       // Never error back to customer browser if D1 is unavailable

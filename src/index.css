@@ -53,3 +53,9 @@
     color: #000000 !important;
   }
 }
+
+@media print {
+  body:has(#loom-insights) *:not(:has(#loom-insights)):not(#loom-insights):not(#loom-insights *) { display: none !important; }
+  body:has(#loom-insights) :has(#loom-insights) { display: block; overflow: visible; height: auto; margin: 0; padding: 0; }
+  #loom-insights { print-color-adjust: exact; }
+}

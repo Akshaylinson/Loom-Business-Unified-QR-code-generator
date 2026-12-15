@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import { NfcStudio } from './NfcStudio';
 import { AdminAnalyticsPage } from './Analytics';
 import { AdminBusinessEditorPage } from './BusinessEditor';
 import { AdminBusinessListPage } from './BusinessList';
@@ -23,6 +24,7 @@ export default function AdminRoutes() {
           <Route path="publish" element={<AdminPublishQueuePage />} />
           <Route path="qr" element={<AdminQRGeneratorPage />} />
           <Route path="qr/:id" element={<AdminQRGeneratorPage />} />
+          <Route path="nfc" element={<NfcStudio />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
         </Route>

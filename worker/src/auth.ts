@@ -209,6 +209,7 @@ export async function verifyReauthProof(
 }
 
 export class SlidingWindowLimiter {
+  private nextCleanup = 0;
   private readonly buckets = new Map<string, number[]>();
 
   constructor(private readonly maxAttempts: number, private readonly windowMs: number) {}
@@ -227,6 +228,12 @@ export class SlidingWindowLimiter {
   recordFailure(key: string): void {
     const now = Date.now();
     const cutoff = now - this.windowMs;
+    if (now >= this.nextCleanup) {
+      for (const [bucket, times] of this.buckets) {
+        if ((times[times.length - 1] ?? 0) <= cutoff) this.buckets.delete(bucket);
+      }
+      this.nextCleanup = now + this.windowMs;
+    }
     const prev = (this.buckets.get(key) ?? []).filter((t) => t > cutoff);
     prev.push(now);
     this.buckets.set(key, prev);

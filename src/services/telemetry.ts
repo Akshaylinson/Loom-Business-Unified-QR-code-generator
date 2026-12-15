@@ -35,11 +35,13 @@ export function setTelemetryOptOut(optOut: boolean): void {
 }
 
 export interface TrackEventParams {
+  eventId?: string;
   businessId: string;
   eventType: AnalyticsEventType;
   linkId?: string;
   linkType?: LinkType;
   source?: AttributionSource;
+  tagId?: string;
   disabled?: boolean;
 }
 
@@ -49,10 +51,11 @@ export function trackPublicEvent(params: TrackEventParams): void {
   }
   if (typeof window === 'undefined') return;
 
-  const eventId =
+  const eventId = params.eventId ?? (
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
-      : '00000000-0000-4000-8000-000000000000';
+      : undefined);
+  if (!eventId) return;
 
   const payload = JSON.stringify({
     businessId: params.businessId,
@@ -60,6 +63,7 @@ export function trackPublicEvent(params: TrackEventParams): void {
     ...(params.linkId && isValidUuid(params.linkId) ? { linkId: params.linkId } : {}),
     ...(params.linkType ? { linkType: params.linkType } : {}),
     ...(params.source ? { source: params.source } : {}),
+    ...(params.tagId ? { tagId: params.tagId } : {}),
     eventId,
   });
 

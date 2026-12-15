@@ -9,6 +9,7 @@ import {
   Menu,
   PlusCircle,
   QrCode,
+  Nfc,
   Settings,
   X,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { to: '/admin/businesses/new', label: 'Add Business', icon: PlusCircle, end: true },
   { to: '/admin/publish', label: 'Drafts & Publishing', icon: GitPullRequest, end: false },
   { to: '/admin/qr', label: 'QR Generator', icon: QrCode, end: false },
+  { to: '/admin/nfc', label: 'NFC Studio', icon: Nfc, end: false },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3, end: false },
   { to: '/admin/settings', label: 'Settings', icon: Settings, end: false },
 ];

@@ -180,7 +180,7 @@ export function LandingPage() {
                   Onboard your business with Codeless Technologies
                 </h2>
                 <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Business profiles are curated and verified by our team to keep customer pages fast, accurate, and ad-free. Reach out to get your permanent Loom QR set up at zero cost.
+                  Business profiles are curated and verified by our team to keep customer pages fast, accurate, and ad-free. Your digital profile and permanent QR are free. Loom Tap stickers, cards, and counter stands are optional physical accessories.
                 </p>
                 <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
                   <span className="inline-flex items-center gap-1.5">
